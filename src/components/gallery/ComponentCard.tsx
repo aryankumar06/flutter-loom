@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { ComponentStatsBadges } from '@/components/common/ComponentStatsBadges';
 import { getCategoryMeta } from '@/lib/registry/categories';
 import type { RegistryIndexItem } from '@/types/component';
 
@@ -39,11 +40,14 @@ export function ComponentCard({ component }: { component: RegistryIndexItem }) {
         </div>
       </div>
 
-      <div className="mx-5 mb-5 mt-5 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
-        <span>By {component.author.name}</span>
-        <span className="inline-flex items-center gap-1 font-medium text-foreground">
-          Inspect <ArrowUpRight size={13} strokeWidth={1.7} />
-        </span>
+      <div className="mx-5 mb-5 mt-5 space-y-3 border-t border-border pt-3 text-xs text-muted-foreground">
+        <ComponentStatsBadges slug={component.slug} />
+        <div className="flex items-center justify-between">
+          <span>By {component.author.name}</span>
+          <span className="inline-flex items-center gap-1 font-medium text-foreground">
+            Inspect <ArrowUpRight size={13} strokeWidth={1.7} />
+          </span>
+        </div>
       </div>
     </Link>
   );

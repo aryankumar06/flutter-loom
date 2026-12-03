@@ -21,8 +21,10 @@ import {
   Tablet,
 } from 'lucide-react';
 import { CodeBlock } from '@/components/common/CodeBlock';
+import { ComponentStatsBadges } from '@/components/common/ComponentStatsBadges';
 import { ComponentCard } from '@/components/gallery/ComponentCard';
 import { buildAiPromptFromManifest, formatPlatformLabel } from '@/lib/registry/prompt';
+import { recordComponentDownload, recordPromptCopy } from '@/lib/stats/component-stats';
 import { copyToClipboard } from '@/lib/utils/clipboard';
 import type {
   PublishedComponentManifest,
@@ -149,6 +151,7 @@ export function ComponentDetailView({
     const code = activeFileCode ?? (await fetchSourceForFile(activeFile.url));
     if (code && (await copyToClipboard(code))) {
       setCopiedCode(true);
+      recordComponentDownload(manifest.slug);
       window.setTimeout(() => setCopiedCode(false), 1800);
     }
   };
@@ -169,6 +172,7 @@ export function ComponentDetailView({
     const promptText = buildAiPromptFromManifest(manifest, resolvedMap);
     if (await copyToClipboard(promptText)) {
       setCopiedPrompt(true);
+      recordPromptCopy(manifest.slug);
       window.setTimeout(() => setCopiedPrompt(false), 1800);
     }
   };
@@ -199,6 +203,7 @@ export function ComponentDetailView({
         </Link>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <ComponentStatsBadges slug={manifest.slug} />
           <button type="button" onClick={handleCopyCode} className="empty-state-btn">
             {copiedCode ? <Check size={14} /> : <Copy size={14} />}
             <span>{copiedCode ? 'Code copied' : 'Copy Code'}</span>
@@ -364,8 +369,8 @@ export function ComponentDetailView({
             {activeFile && (
               <a
                 href={activeFile.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                download
+                onClick={() => recordComponentDownload(manifest.slug)}
                 className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
               >
                 <span>{activeFile.url}</span>
@@ -391,6 +396,7 @@ export function ComponentDetailView({
                   fileName={activeFile.target}
                   theme="dark"
                   initialLines={30}
+                  onCopy={() => recordComponentDownload(manifest.slug)}
                 />
               ) : activeFileError ? (
                 <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-6 font-mono text-xs text-red-600">

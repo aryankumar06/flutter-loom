@@ -11,6 +11,7 @@ interface CodeBlockProps {
   fileName?: string;
   theme?: 'dark' | 'light';
   initialLines?: number;
+  onCopy?: () => void;
 }
 
 type ShikiHighlighter = {
@@ -47,6 +48,7 @@ export function CodeBlock({
   fileName,
   theme,
   initialLines = 30,
+  onCopy,
 }: CodeBlockProps) {
   const { isLightMode } = useTheme();
   const resolvedTheme = theme ?? (isLightMode ? 'light' : 'dark');
@@ -90,6 +92,7 @@ export function CodeBlock({
     const ok = await copyToClipboard(code);
     if (ok) {
       setCopied(true);
+      onCopy?.();
       window.setTimeout(() => setCopied(false), 1800);
     }
   };
