@@ -386,8 +386,8 @@ function ProfileSurfacePreview() {
       ) : (
         <div className="profile-about-panel">
           <p>
-            Independent Flutter UI study focused on quiet spacing, responsive layout constraints,
-            and readable Material 3 surfaces.
+            Built with Flutter Material 3 widgets: CustomScrollView, CircleAvatar, TabBar, and a
+            4-column grid.
           </p>
         </div>
       )}
@@ -430,7 +430,7 @@ function FocusedCheckoutPreview() {
           ‹
         </span>
         <div>
-          <span>{confirmed ? 'Order complete' : 'Almost there'}</span>
+          <span>{confirmed ? 'Order complete' : 'Step 2 of 2'}</span>
           <strong>{confirmed ? 'Receipt sent' : 'Complete your order'}</strong>
         </div>
       </div>
@@ -439,7 +439,7 @@ function FocusedCheckoutPreview() {
         <div className="checkout-summary">
           <span>Order summary</span>
           <strong>{billing === 'annual' ? 'Flutter Loom annual' : 'Flutter Loom monthly'}</strong>
-          <small>Full Dart component source & prompts</small>
+          <small>Dart widget files and build prompts</small>
 
           <div className="billing-toggle" role="group" aria-label="Billing interval">
             <button

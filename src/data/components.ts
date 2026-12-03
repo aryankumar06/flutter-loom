@@ -17,10 +17,11 @@ export const components: ComponentItem[] = [
     number: '01',
     title: 'Quiet dashboard',
     fileName: 'quiet_dashboard.dart',
-    description: 'A calm command center for products that need room to breathe.',
-    tags: ['Navigation', 'Charts', 'Responsive'],
+    description:
+      'Sidebar NavigationRail with Overview, Widgets, and Activity tabs, a 7D/30D range switch, and clickable daily build bars.',
+    tags: ['NavigationRail', 'Charts', 'Responsive'],
     prompt:
-      'Create a Flutter Material 3 analytics dashboard with an off-white #FBFBF9 canvas, a narrow #0A203B NavigationRail sidebar, a weekly rhythm bar chart with 7D/30D range switching, and crisp hairline-bordered metric cards. Keep typography clean sans-serif and layout spacious.',
+      'Create a Flutter Material 3 dashboard with a #FBFBF9 canvas, a 60px #0A203B NavigationRail on the left, a 7D/30D SegmentedButton range toggle, three hairline-bordered summary cards, and an interactive weekly bar chart.',
     code: `import 'package:flutter/material.dart';
 
 class QuietDashboard extends StatefulWidget {
@@ -141,10 +142,11 @@ class _QuietDashboardState extends State<QuietDashboard> {
     number: '02',
     title: 'Profile / 04',
     fileName: 'profile_04.dart',
-    description: 'A considered profile surface for people, work, and the details between.',
-    tags: ['Profile', 'Tabs', 'Social'],
+    description:
+      'Header with an inline name and role editor, paired with Collected and About tabs inside a CustomScrollView.',
+    tags: ['CustomScrollView', 'Tabs', 'Inline Edit'],
     prompt:
-      'Build a Flutter Material 3 profile screen with a warm #F5F3EE ivory canvas, a dark #243B4C circular avatar, clean sans-serif name lockup, inline profile editing, and an animated Collected / About tab switcher with understated hairline borders.',
+      'Build a Flutter Material 3 profile screen on a #F5F3EE background with a #243B4C CircleAvatar, inline edit fields for name and role, and a two-tab TabBar switching between a 4-column SliverGrid and an About panel.',
     code: `import 'package:flutter/material.dart';
 
 class ProfileSurface extends StatefulWidget {
@@ -244,10 +246,11 @@ class _ProfileSurfaceState extends State<ProfileSurface>
     number: '03',
     title: 'Focused checkout',
     fileName: 'focused_checkout.dart',
-    description: 'A frictionless final step with clarity built into every line.',
-    tags: ['Commerce', 'Forms', 'Mobile'],
+    description:
+      'Two-column order form with an Annual/Monthly billing toggle, email and card validation, and an order confirmation state.',
+    tags: ['Forms', 'Validation', 'Commerce'],
     prompt:
-      'Design a focused Flutter Material 3 checkout flow with a pale #EBE9E2 stone background, billing interval toggle, live order summary, validated TextFormField inputs, and one deep #0C2946 confirmation action. Emphasize clear hierarchy over decoration.',
+      'Design a Flutter Material 3 checkout screen on a #EBE9E2 background with an Annual/Monthly SegmentedButton toggle, live order total, validated TextFormField inputs for email and card details, and a #0C2946 FilledButton confirmation state.',
     code: `import 'package:flutter/material.dart';
 
 class FocusedCheckout extends StatefulWidget {

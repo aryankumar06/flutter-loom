@@ -238,14 +238,14 @@ function App() {
           <SilkBlendBackdrop isLightMode={isLightMode} />
 
           <div className="hero-content">
-            <p className="hero-kicker">Flutter Loom · By Aryan Kumar</p>
+            <p className="hero-kicker">BY ARYAN KUMAR</p>
             <h1>
               Flutter UI,
               <span className="headline-emphasis">woven with precision.</span>
             </h1>
             <p className="hero-copy">
-              A growing collection of thoughtfully crafted Flutter UI components. Explore, preview,
-              copy prompts, and bring beautiful interfaces into your next project.
+              Interactive Material 3 screens you can test directly in the browser. Inspect the Dart
+              widget code or copy the prompt for your own Flutter app.
             </p>
             <div className="dive-wrap">
               <div
@@ -266,13 +266,13 @@ function App() {
               >
                 <div className="swipe-progress" style={{ width: `${progress * 100}%` }} />
                 <span className="swipe-label">
-                  {isDiving ? 'Entering the collection' : "Let's dive into the ocean"}
+                  {isDiving ? 'Opening components' : "Let's dive into the ocean"}
                 </span>
                 <button
                   className="swipe-handle"
                   type="button"
                   role="slider"
-                  aria-label="Swipe right to enter the component collection"
+                  aria-label="Swipe right to open the component list"
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={Math.round(progress * 100)}
@@ -287,7 +287,7 @@ function App() {
                 </button>
               </div>
               <span className="swipe-hint">
-                <MousePointer2 size={12} strokeWidth={1.7} /> Drag to explore
+                <MousePointer2 size={12} strokeWidth={1.7} /> Drag handle right to scroll
               </span>
             </div>
           </div>
@@ -300,31 +300,32 @@ function App() {
         <section className="collection-section" id="collection" ref={collectionRef}>
           <div className="section-intro">
             <div>
-              <p className="section-kicker">The collection</p>
+              <p className="section-kicker">Components</p>
               <h2>
-                Interfaces worth <span className="headline-emphasis-dark">staying for.</span>
+                Test the screens,{' '}
+                <span className="headline-emphasis-dark">copy the Dart code.</span>
               </h2>
             </div>
             <p className="section-intro-copy">
-              Start with a surface, make it your own. Every piece is built to be understood, adapted,
-              and shipped.
+              Click controls inside any preview to check tab switching, range filters, and form
+              validation. Click See code to read the Material 3 widget code.
             </p>
           </div>
 
           <div className="collection-toolbar">
             <label className="collection-search">
               <Search size={16} strokeWidth={1.6} />
-              <span className="sr-only">Search the component collection</span>
+              <span className="sr-only">Search screens</span>
               <input
                 type="search"
                 value={query}
-                placeholder="Search the collection"
+                placeholder="Search screens"
                 onChange={(event) => handleSearchChange(event.target.value)}
               />
             </label>
             <p className="search-summary">
               {filteredComponents.length.toString().padStart(2, '0')} /{' '}
-              {components.length.toString().padStart(2, '0')} {query ? 'matches' : 'pieces'}
+              {components.length.toString().padStart(2, '0')} {query ? 'matches' : 'screens'}
             </p>
           </div>
 
@@ -334,7 +335,7 @@ function App() {
                 <span>Index</span>
                 <span>
                   {filteredComponents.length.toString().padStart(2, '0')}{' '}
-                  {query ? 'matches' : 'pieces'}
+                  {query ? 'matches' : 'screens'}
                 </span>
               </div>
               <div className="index-list">
@@ -356,7 +357,7 @@ function App() {
                   })
                 ) : (
                   <div className="index-empty">
-                    <p>No pieces found.</p>
+                    <p>No matching screens.</p>
                     <button type="button" onClick={() => setQuery('')}>
                       Clear search
                     </button>
@@ -369,13 +370,13 @@ function App() {
               <div className="showcase-heading">
                 <div>
                   <p className="showcase-kicker">
-                    {showCode ? 'Source' : 'Interactive preview'} / {activeComponent.number}
+                    {showCode ? 'Source' : 'Preview'} / {activeComponent.number}
                   </p>
                   <h3>{activeComponent.title}</h3>
                 </div>
                 <div className="showcase-controls">
                   <span className="preview-status">
-                    {showCode ? activeComponent.fileName : 'Interactive Flutter surface'}
+                    {showCode ? activeComponent.fileName : 'Click controls inside preview'}
                   </span>
                   <button
                     className={`icon-button ${showCode ? 'is-active' : ''}`}
@@ -439,16 +440,17 @@ function App() {
         <section className="closing-section" id="about">
           <div className="closing-line" />
           <div className="closing-content">
-            <p className="section-kicker">Flutter Loom</p>
+            <p className="section-kicker">About this project</p>
             <h2>
-              Good interfaces have a <span className="headline-emphasis-dark">rhythm.</span>
+              Open-source Flutter UI{' '}
+              <span className="headline-emphasis-dark">by Aryan Kumar.</span>
             </h2>
             <p>
-              Flutter Loom is a growing study in the details that make Flutter interfaces feel
-              natural, structured, and intentional.
+              Every entry pairs a live browser preview with Material 3 Dart widget code and a build
+              prompt. Read the full source or star the repository on GitHub.
             </p>
             <a href="#collection" className="back-link">
-              Back to the collection <MoveRight size={17} strokeWidth={1.6} />
+              Back to components <MoveRight size={17} strokeWidth={1.6} />
             </a>
           </div>
         </section>
@@ -456,7 +458,7 @@ function App() {
 
       <footer className="footer">
         <span>Flutter Loom</span>
-        <span>Designed & built by Aryan Kumar</span>
+        <span>Built by Aryan Kumar</span>
         <a href="#top">
           Back to top <ChevronDown size={14} strokeWidth={1.7} className="rotate-up" />
         </a>
