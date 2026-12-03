@@ -1,15 +1,18 @@
 # Dependencies
 node_modules/
 
-# Build output
+# Next.js build output
+.next/
+out/
 dist/
-dist-ssr/
+next-env.d.ts
 
-# Local env & logs
+# Build caches & logs
 .env
 .env.*
 *.local
 *.log
+*.tsbuildinfo
 npm-debug.log*
 
 # Editor & OS files
