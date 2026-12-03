@@ -1,3 +1,5 @@
+@import url('https://api.fontshare.com/v2/css?f[]=ranade@200,300,400,500,600,700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -324,20 +326,18 @@ p {
   font-family: var(--font-outfit), var(--font-dm-sans), sans-serif;
   font-size: clamp(38px, 4.8vw, 68px);
   line-height: 1.04;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-weight: 200;
   color: #ffffff;
-}
-
-.hero-outfit-sub {
-  font-family: var(--font-outfit), var(--font-dm-sans), sans-serif;
 }
 
 .headline-emphasis {
   display: block;
+  margin-top: 4px;
+  font-family: 'Ranade', var(--font-outfit), sans-serif;
   font-weight: 400;
   letter-spacing: -0.025em;
-  color: rgba(247, 243, 255, 0.84);
+  color: rgba(247, 243, 255, 0.88);
 }
 
 .hero-copy {
