@@ -10,6 +10,8 @@ next-env.d.ts
 # Flutter preview build caches
 flutter_preview/.dart_tool/
 flutter_preview/build/
+packages/*/.dart_tool/
+packages/*/build/
 
 # Build caches & logs
 .env
