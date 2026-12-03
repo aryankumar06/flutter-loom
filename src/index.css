@@ -251,8 +251,8 @@
 }
 
 .hero-content {
-  width: min(720px, calc(100% - 44px));
-  margin-top: -16px;
+  width: min(780px, calc(100% - 44px));
+  margin-top: -22px;
   text-align: center;
   position: relative;
   z-index: 1;
@@ -267,8 +267,8 @@ p {
 .hero h1 {
   margin: 0 0 22px;
   font-family: 'Outfit', 'DM Sans', sans-serif;
-  font-size: clamp(44px, 5.8vw, 82px);
-  line-height: 1.03;
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 1.04;
   letter-spacing: -0.03em;
   font-weight: 700;
   color: #ffffff;
