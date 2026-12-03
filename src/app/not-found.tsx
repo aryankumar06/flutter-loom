@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SubpageHero } from '@/components/layout/SubpageHero';
@@ -7,7 +8,13 @@ import { ComponentNotFound } from '@/components/component-details/ComponentNotFo
 
 export default function NotFoundPage() {
   const pathname = usePathname() ?? '';
-  const isComponentRoute = pathname.startsWith('/components/');
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isComponentRoute = mounted && pathname.startsWith('/components/');
   const slug = isComponentRoute ? decodeURIComponent(pathname.replace('/components/', '')) : '';
 
   if (isComponentRoute) {
