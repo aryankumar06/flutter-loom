@@ -2,14 +2,19 @@ import type { Metadata } from 'next';
 import { SubpageHero } from '@/components/layout/SubpageHero';
 import { ComponentDetailView } from '@/components/component-details/ComponentDetailView';
 import { ComponentNotFound } from '@/components/component-details/ComponentNotFound';
-import { componentRegistry, getComponentBySlug, getRelatedComponents } from '@/lib/registry';
+import {
+  getAllComponents,
+  getComponentManifestBySlug,
+  getRelatedComponents,
+} from '@/lib/registry';
 import { getCategoryMeta } from '@/lib/registry/categories';
 
 export function generateStaticParams() {
-  if (componentRegistry.length === 0) {
+  const all = getAllComponents();
+  if (all.length === 0) {
     return [{ slug: 'empty' }];
   }
-  return componentRegistry.map((component) => ({ slug: component.slug }));
+  return all.map((component) => ({ slug: component.slug }));
 }
 
 export async function generateMetadata({
@@ -18,16 +23,16 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const component = getComponentBySlug(slug);
-  if (!component) {
+  const manifest = getComponentManifestBySlug(slug);
+  if (!manifest) {
     return {
       title: 'Component Not Found',
       description: 'Requested component is not yet published in the Flutter Loom registry.',
     };
   }
   return {
-    title: component.name,
-    description: component.summary,
+    title: `${manifest.name} v${manifest.latestVersion}`,
+    description: manifest.summary,
   };
 }
 
@@ -37,9 +42,9 @@ export default async function ComponentDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const component = getComponentBySlug(slug);
+  const manifest = getComponentManifestBySlug(slug);
 
-  if (!component) {
+  if (!manifest) {
     return (
       <main className="subpage-shell">
         <SubpageHero
@@ -53,8 +58,9 @@ export default async function ComponentDetailPage({
     );
   }
 
-  const category = getCategoryMeta(component.category);
-  const heroKicker = [category?.name ?? component.category, component.subcategory]
+  const primaryCategoryId = manifest.categories[0];
+  const category = primaryCategoryId ? getCategoryMeta(primaryCategoryId) : undefined;
+  const heroKicker = [category?.name ?? primaryCategoryId, manifest.subcategory]
     .filter(Boolean)
     .join(' -> ');
 
@@ -62,13 +68,13 @@ export default async function ComponentDetailPage({
     <main className="subpage-shell">
       <SubpageHero
         kicker={heroKicker}
-        title={component.name}
-        emphasis={`Flutter ${component.flutterSdk}`}
-        description={component.description}
+        title={manifest.name}
+        emphasis={`Flutter ${manifest.requirements.flutter}`}
+        description={manifest.description}
       />
       <ComponentDetailView
-        component={component}
-        related={getRelatedComponents(component)}
+        manifest={manifest}
+        related={getRelatedComponents(manifest)}
       />
     </main>
   );

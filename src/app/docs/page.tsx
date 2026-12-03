@@ -6,22 +6,107 @@ import { SubpageHero } from '@/components/layout/SubpageHero';
 
 export const metadata: Metadata = {
   title: 'Documentation',
-  description: 'Getting started, component registry architecture, and contribution docs for Flutter Loom.',
+  description:
+    'Architecture, metadata schema, versioning policy, static endpoints, and validation reference for Flutter Loom.',
 };
 
-const PUBSPEC_SNIPPET = `environment:
-  sdk: '>=3.6.0 <4.0.0'
-  flutter: '>=3.27.0'
+const REGISTRY_TREE_SNIPPET = `registry/
+  components/
+    inbox-screen/
+      component.json
+      files/
+        component.dart
+        demo.dart
+        assets/
+        shaders/
+  schemas/
+    component.schema.json
+  generated/
+    registry.json
+scripts/
+  build-registry.ts
+  validate-registry.ts
+  check-registry.ts
+public/
+  r/
+    registry.json
+    components/
+      inbox-screen.json
+      inbox-screen/1.0.0.json
+    files/
+      inbox-screen/1.0.0/component.dart
+flutter_preview/
+  lib/generated/
+    demo_registry.dart
+    components/inbox_screen/`;
 
-dependencies:
-  flutter:
-    sdk: flutter`;
+const MANIFEST_SNIPPET = `{
+  "$schema": "../../schemas/component.schema.json",
+  "schemaVersion": "1.0.0",
+  "name": "Inbox Screen",
+  "slug": "inbox-screen",
+  "version": "1.0.0",
+  "description": "Standalone Inbox UI screen with gradient hero, search, filters, and conversation list.",
+  "author": {
+    "name": "Aryan Kumar",
+    "github": "aryankumar06"
+  },
+  "license": "MIT",
+  "categories": ["screens"],
+  "subcategory": "Inbox UI",
+  "tags": ["inbox", "inbox-ui", "screens", "messaging"],
+  "requirements": {
+    "flutter": ">=3.27.0",
+    "dart": ">=3.6.0"
+  },
+  "platforms": ["android", "ios", "web", "macos", "windows", "linux"],
+  "dependencies": {},
+  "files": [
+    {
+      "source": "files/component.dart",
+      "target": "lib/screens/inbox_screen/component.dart",
+      "type": "dart",
+      "installable": true
+    },
+    {
+      "source": "files/demo.dart",
+      "target": "lib/screens/inbox_screen/demo.dart",
+      "type": "dart",
+      "installable": false
+    }
+  ],
+  "pubspec": {
+    "assets": [],
+    "shaders": [],
+    "fonts": []
+  },
+  "preview": {
+    "route": "inbox-screen",
+    "demoEntrypoint": "files/demo.dart",
+    "demoWidget": "InboxScreenDemo",
+    "screenshot": "/previews/inbox-screen.png",
+    "video": null
+  }
+}`;
+
+const VALIDATION_COMMANDS_SNIPPET = `# Validate every component.json, source file, destination path, and pubspec rule
+npm run validate:registry
+
+# Build public/r/** manifests, SHA-256 checksums, and Flutter preview registrations
+npm run build:registry
+
+# Verify manifests + confirm generated artifacts match canonical sources cleanly
+npm run check:registry
+
+# Run registry validation, checksum, security, and immutability tests
+npm run test:registry`;
 
 const DOC_SECTIONS = [
-  { id: 'getting-started', label: 'Getting Started' },
-  { id: 'using-components', label: 'Using Components' },
-  { id: 'component-registry', label: 'Component Registry' },
-  { id: 'installation', label: 'Installation' },
+  { id: 'architecture', label: 'Registry Architecture' },
+  { id: 'conventions-schema', label: 'Folder & Schema' },
+  { id: 'versioning-security', label: 'Versioning & Security' },
+  { id: 'assets-dependencies', label: 'Dependencies & Assets' },
+  { id: 'generation-validation', label: 'Build & Validation' },
   { id: 'contributing', label: 'Contributing' },
 ];
 
@@ -31,8 +116,8 @@ export default function DocsPage() {
       <SubpageHero
         kicker="Documentation"
         title="Flutter Loom"
-        emphasis="reference guide."
-        description="How the static component catalog works, target Flutter SDK requirements, and how components are installed."
+        emphasis="registry reference."
+        description="How the static canonical component registry validates manifests, enforces semantic version immutability, publishes static /r/ JSON endpoints, and feeds both Next.js and Flutter Web."
       />
 
       <div className="subpage-container">
@@ -55,69 +140,131 @@ export default function DocsPage() {
           </aside>
 
           <div className="space-y-12">
-            <section id="getting-started" className="scroll-mt-24 space-y-3">
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                1. Getting Started
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Flutter Loom is an open-source discovery and reference hub for Flutter UI widgets.
-                Each published component includes a compiled Flutter Web preview, clean Dart source
-                files, dependency notes, and a ready-to-use AI coding-agent prompt.
-              </p>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Recommended Flutter and Dart SDK baseline:
-              </p>
-              <CodeBlock code={PUBSPEC_SNIPPET} language="yaml" fileName="pubspec.yaml" theme="dark" />
-            </section>
-
-            <section
-              id="using-components"
-              className="scroll-mt-24 space-y-3 border-t border-border pt-8"
-            >
-              <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                2. Using Components
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Browse components on{' '}
-                <Link href="/explore" className="text-[#083da9] underline-offset-4 hover:underline">
-                  /explore
-                </Link>{' '}
-                and open any detail page to toggle preview sizes, test live Flutter Web rendering,
-                inspect Dart source files, or copy the prompt for your coding agent.
-              </p>
-            </section>
-
-            <section
-              id="component-registry"
-              className="scroll-mt-24 space-y-3 border-t border-border pt-8"
-            >
+            <section id="architecture" className="scroll-mt-24 space-y-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                  3. Component Registry
+                  1. Registry Architecture
                 </h2>
                 <span className="rounded border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Static Registry · CLI Planned
+                  Static-First · Zero Backend
                 </span>
               </div>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Components are registered as typed static metadata paired with self-contained Dart
-                files and verified widget tests. A remote JSON registry CLI for direct terminal
-                installation is planned for a future phase.
+                Every component lives exclusively under{' '}
+                <code className="font-mono text-xs">registry/components/&lt;slug&gt;/</code>. The
+                build pipeline compiles manifests into static JSON endpoints under{' '}
+                <code className="font-mono text-xs">public/r/</code> for the website and future Dart
+                CLI while generating{' '}
+                <code className="font-mono text-xs">
+                  flutter_preview/lib/generated/demo_registry.dart
+                </code>{' '}
+                for the reusable Flutter Web preview runner.
+              </p>
+              <CodeBlock
+                code={REGISTRY_TREE_SNIPPET}
+                language="bash"
+                fileName="registry-layout"
+                theme="dark"
+                initialLines={32}
+              />
+            </section>
+
+            <section
+              id="conventions-schema"
+              className="scroll-mt-24 space-y-3 border-t border-border pt-8"
+            >
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                2. Component Folder Conventions &amp; Metadata Schema
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Each component folder matches its kebab-case slug and contains{' '}
+                <code className="font-mono text-xs">component.json</code> paired with{' '}
+                <code className="font-mono text-xs">files/component.dart</code>,{' '}
+                <code className="font-mono text-xs">files/demo.dart</code>, and optional{' '}
+                <code className="font-mono text-xs">files/assets/</code> or{' '}
+                <code className="font-mono text-xs">files/shaders/</code>. All manifests are
+                validated against{' '}
+                <code className="font-mono text-xs">registry/schemas/component.schema.json</code>.
+              </p>
+              <CodeBlock
+                code={MANIFEST_SNIPPET}
+                language="json"
+                fileName="registry/components/inbox-screen/component.json"
+                theme="dark"
+                initialLines={30}
+              />
+            </section>
+
+            <section
+              id="versioning-security"
+              className="scroll-mt-24 space-y-3 border-t border-border pt-8"
+            >
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                3. Versioning Policy, Endpoints &amp; Security
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Components follow strict semantic versioning. Once{' '}
+                <code className="font-mono text-xs">
+                  public/r/components/&lt;slug&gt;/&lt;version&gt;.json
+                </code>{' '}
+                and its raw files are published, they are immutable: modifying any file or field
+                without incrementing <code className="font-mono text-xs">version</code> fails{' '}
+                <code className="font-mono text-xs">build:registry</code> and{' '}
+                <code className="font-mono text-xs">check:registry</code>. All file targets must stay
+                under <code className="font-mono text-xs">lib/</code>,{' '}
+                <code className="font-mono text-xs">assets/</code>,{' '}
+                <code className="font-mono text-xs">shaders/</code>, or{' '}
+                <code className="font-mono text-xs">fonts/</code>, pass SHA-256 verification, and
+                never reference traversal segments or executable extensions.
+              </p>
+              <ul className="space-y-1.5 font-mono text-xs text-muted-foreground">
+                <li>GET /r/registry.json — global index of all components and latest versions</li>
+                <li>GET /r/components/&lt;slug&gt;.json — latest stable manifest pointer</li>
+                <li>GET /r/components/&lt;slug&gt;/&lt;version&gt;.json — immutable snapshot + SHA-256s</li>
+                <li>GET /r/files/&lt;slug&gt;/&lt;version&gt;/component.dart — canonical Dart source</li>
+              </ul>
+            </section>
+
+            <section
+              id="assets-dependencies"
+              className="scroll-mt-24 space-y-3 border-t border-border pt-8"
+            >
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                4. File Declarations, Dependencies, Assets &amp; Shaders
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Every file in <code className="font-mono text-xs">files[]</code> declares{' '}
+                <code className="font-mono text-xs">source</code>, destination{' '}
+                <code className="font-mono text-xs">target</code>,{' '}
+                <code className="font-mono text-xs">type</code> (dart, asset, shader, or font), and
+                boolean <code className="font-mono text-xs">installable</code>. Every entry in{' '}
+                <code className="font-mono text-xs">pubspec.assets</code>,{' '}
+                <code className="font-mono text-xs">pubspec.shaders</code>, and{' '}
+                <code className="font-mono text-xs">pubspec.fonts</code> must match a declared target
+                path in <code className="font-mono text-xs">files[]</code>, and{' '}
+                <code className="font-mono text-xs">dependencies</code> accepts valid pub package names
+                with semver constraints.
               </p>
             </section>
 
             <section
-              id="installation"
+              id="generation-validation"
               className="scroll-mt-24 space-y-3 border-t border-border pt-8"
             >
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                4. Installation
+                5. Registry Generation &amp; Validation Commands
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Copy the widget&apos;s Dart file directly into your Flutter project&apos;s{' '}
-                <code className="font-mono text-xs">lib/widgets/</code> directory and add any listed
-                pub.dev dependencies to <code className="font-mono text-xs">pubspec.yaml</code>.
+                Run validation, generation, staleness checks, and automated integrity tests from the
+                repository root before committing changes:
               </p>
+              <CodeBlock
+                code={VALIDATION_COMMANDS_SNIPPET}
+                language="bash"
+                fileName="package.json scripts"
+                theme="dark"
+                initialLines={30}
+              />
             </section>
 
             <section
@@ -125,11 +272,13 @@ export default function DocsPage() {
               className="scroll-mt-24 space-y-4 border-t border-border pt-8"
             >
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                5. Contributing
+                6. Contributing Components
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Components are submitted via GitHub pull requests against the repository. Review the
-                required metadata fields and widget test standards before opening a PR.
+                Future contributors submit new widgets by adding a canonical directory under{' '}
+                <code className="font-mono text-xs">registry/components/&lt;slug&gt;/</code> and
+                running registry validation, Flutter tests, and a clean static export before opening
+                a GitHub pull request.
               </p>
               <Link href="/contribute" className="empty-state-primary">
                 <span>Read the contribution guide</span>

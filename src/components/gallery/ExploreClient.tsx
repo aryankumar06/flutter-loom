@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { CategoryIcon } from '@/components/common/CategoryIcon';
 import { ComponentCard } from '@/components/gallery/ComponentCard';
 import { GalleryEmptyState } from '@/components/gallery/GalleryEmptyState';
-import { filterComponents, getAllComponents } from '@/lib/registry';
 import { componentCategories } from '@/lib/registry/categories';
-import type { ComponentCategoryId, ExploreSortOption } from '@/types/component';
+import { extractTagsFromItems, filterRegistryItems } from '@/lib/registry/filter';
+import type {
+  ComponentCategoryId,
+  ExploreSortOption,
+  RegistryIndex,
+  RegistryIndexItem,
+} from '@/types/component';
 
-export function ExploreClient() {
+export function ExploreClient({ initialItems }: { initialItems: RegistryIndexItem[] }) {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') ?? '';
   const initialCategoryParam = searchParams.get('category');
@@ -18,11 +23,13 @@ export function ExploreClient() {
     ? (initialCategoryParam as ComponentCategoryId)
     : 'all';
 
+  const [items, setItems] = useState<RegistryIndexItem[]>(initialItems);
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<ComponentCategoryId | 'all'>(
     validCategory
   );
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all');
+  const [selectedTag, setSelectedTag] = useState<string>('all');
   const [sort, setSort] = useState<ExploreSortOption>('newest');
 
   useEffect(() => {
@@ -32,7 +39,26 @@ export function ExploreClient() {
       componentCategories.some((c) => c.id === cat) ? (cat as ComponentCategoryId) : 'all'
     );
     setSelectedSubcategory('all');
+    const tagParam = searchParams.get('tag');
+    if (tagParam) setSelectedTag(tagParam);
   }, [searchParams]);
+
+  // Sync live with static registry endpoint /r/registry.json
+  useEffect(() => {
+    let active = true;
+    fetch('/r/registry.json')
+      .then((res) => (res.ok ? (res.json() as Promise<RegistryIndex>) : null))
+      .then((data) => {
+        if (!active || !data?.items) return;
+        setItems(data.items);
+      })
+      .catch(() => {
+        // Initial build-time items remain active if offline.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const activeCategoryMeta =
     selectedCategory === 'all'
@@ -41,12 +67,13 @@ export function ExploreClient() {
   const availableSubcategories =
     activeCategoryMeta?.subcategories ??
     componentCategories.flatMap((c) => c.subcategories ?? []);
+  const availableTags = useMemo(() => extractTagsFromItems(items), [items]);
 
-  const allComponents = getAllComponents();
-  const filtered = filterComponents({
+  const filtered = filterRegistryItems(items, {
     query,
     category: selectedCategory,
     subcategory: selectedSubcategory === 'all' ? undefined : selectedSubcategory,
+    tag: selectedTag,
     sort,
   });
 
@@ -54,6 +81,7 @@ export function ExploreClient() {
     setQuery('');
     setSelectedCategory('all');
     setSelectedSubcategory('all');
+    setSelectedTag('all');
     setSort('newest');
   };
 
@@ -87,12 +115,12 @@ export function ExploreClient() {
             </select>
           </label>
           <span className="font-mono text-[11px] text-muted-foreground">
-            {filtered.length} / {allComponents.length}
+            {filtered.length} / {items.length}
           </span>
         </div>
       </div>
 
-      {/* Category Filter Pills */}
+      {/* Category, Subcategory & Tag Filters */}
       <section id="categories" aria-label="Component categories" className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -165,15 +193,52 @@ export function ExploreClient() {
             ))}
           </div>
         )}
+
+        {availableTags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1" aria-label="Tags">
+            <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Tags
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedTag('all')}
+              aria-pressed={selectedTag === 'all'}
+              className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                selectedTag === 'all'
+                  ? 'border-[#083da9] bg-[#083da9]/10 text-[#083da9]'
+                  : 'border-border bg-background text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              All
+            </button>
+            {availableTags.map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setSelectedTag(tag)}
+                aria-pressed={selectedTag === tag}
+                className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                  selectedTag === tag
+                    ? 'border-[#083da9] bg-[#083da9]/10 text-[#083da9]'
+                    : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                #{tag}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Results or Empty States */}
       <section aria-label="Component results">
-        {allComponents.length === 0 ? (
+        {items.length === 0 ? (
           <GalleryEmptyState
             variant="empty-registry"
             onResetFilters={
-              query || selectedCategory !== 'all' ? resetFilters : undefined
+              query || selectedCategory !== 'all' || selectedTag !== 'all'
+                ? resetFilters
+                : undefined
             }
           />
         ) : filtered.length === 0 ? (
@@ -189,40 +254,6 @@ export function ExploreClient() {
             ))}
           </div>
         )}
-      </section>
-
-      {/* Category Directory */}
-      <section className="space-y-4 border-t border-border pt-10">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Browse by category
-          </h2>
-          <span className="font-mono text-[11px] text-muted-foreground">
-            {componentCategories.length} categories
-          </span>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {componentCategories.map((category) => (
-            <button
-              key={category.id}
-              type="button"
-              onClick={() => setSelectedCategory(category.id)}
-              className={`rounded-lg border p-4 text-left transition-colors ${
-                selectedCategory === category.id
-                  ? 'border-[#083da9] bg-[#083da9]/5'
-                  : 'border-border bg-background hover:border-[#083da9]/40'
-              }`}
-            >
-              <div className="flex items-center gap-2 text-foreground">
-                <CategoryIcon name={category.iconName} size={15} />
-                <span className="text-sm font-medium">{category.name}</span>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                {category.description}
-              </p>
-            </button>
-          ))}
-        </div>
       </section>
     </div>
   );

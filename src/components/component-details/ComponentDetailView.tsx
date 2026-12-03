@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowUpRight,
   Check,
   Copy,
+  FileJson,
   Image as ImageIcon,
   Maximize2,
   Minimize2,
   Monitor,
   Moon,
   Play,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Sun,
@@ -20,42 +22,152 @@ import {
 } from 'lucide-react';
 import { CodeBlock } from '@/components/common/CodeBlock';
 import { ComponentCard } from '@/components/gallery/ComponentCard';
+import { buildAiPromptFromManifest, formatPlatformLabel } from '@/lib/registry/prompt';
 import { copyToClipboard } from '@/lib/utils/clipboard';
-import type { FlutterComponent } from '@/types/component';
+import type {
+  PublishedComponentManifest,
+  PublishedFileEntry,
+  RegistryIndexItem,
+} from '@/types/component';
 
 type PreviewDevice = 'mobile' | 'tablet' | 'desktop';
 type PreviewMode = 'live' | 'screenshot';
 
 interface ComponentDetailViewProps {
-  component: FlutterComponent;
-  related: FlutterComponent[];
+  manifest: PublishedComponentManifest;
+  related: RegistryIndexItem[];
 }
 
-export function ComponentDetailView({ component, related }: ComponentDetailViewProps) {
+function fileDisplayName(file: PublishedFileEntry): string {
+  const parts = file.target.split('/');
+  return parts[parts.length - 1] ?? file.source;
+}
+
+export function ComponentDetailView({
+  manifest: initialManifest,
+  related,
+}: ComponentDetailViewProps) {
+  const [manifest, setManifest] = useState<PublishedComponentManifest>(initialManifest);
   const [previewTheme, setPreviewTheme] = useState<'dark' | 'light'>('dark');
   const [previewMode, setPreviewMode] = useState<PreviewMode>(
-    component.previewUrl ? 'live' : 'screenshot'
+    initialManifest.preview.demoUrl ? 'live' : 'screenshot'
   );
   const [device, setDevice] = useState<PreviewDevice>(
-    component.category === 'screens' ? 'mobile' : 'desktop'
+    initialManifest.categories.includes('screens') ? 'mobile' : 'desktop'
   );
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeFileIndex, setActiveFileIndex] = useState(0);
+  const [fileContentsByUrl, setFileContentsByUrl] = useState<Record<string, string>>({});
+  const [fileErrorsByUrl, setFileErrorsByUrl] = useState<Record<string, string>>({});
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
-  const activeFile = component.files[activeFileIndex] ?? component.files[0];
+  // Hydrate latest manifest from static JSON endpoint /r/components/<slug>.json
+  useEffect(() => {
+    let active = true;
+    fetch(initialManifest.manifestUrl)
+      .then((res) => (res.ok ? (res.json() as Promise<PublishedComponentManifest>) : null))
+      .then((remote) => {
+        if (!active || !remote) return;
+        setManifest(remote);
+      })
+      .catch(() => {
+        // Initial server-loaded manifest remains active.
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialManifest.manifestUrl]);
+
+  const fetchSourceForFile = useCallback(async (url: string): Promise<string | null> => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const text = await response.text();
+      setFileContentsByUrl((prev) => ({ ...prev, [url]: text }));
+      setFileErrorsByUrl((prev) => {
+        if (!(url in prev)) return prev;
+        const next = { ...prev };
+        delete next[url];
+        return next;
+      });
+      return text;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Fetch error';
+      setFileErrorsByUrl((prev) => ({ ...prev, [url]: message }));
+      return null;
+    }
+  }, []);
+
+  // Fetch all source files dynamically from their generated static registry URLs
+  useEffect(() => {
+    let active = true;
+    Promise.all(
+      manifest.files
+        .filter((file) => file.type === 'dart' || file.type === 'shader')
+        .map(async (file) => {
+          const response = await fetch(file.url);
+          if (!response.ok) {
+            throw new Error(`${file.url} (${response.status})`);
+          }
+          const text = await response.text();
+          return [file.url, text] as const;
+        })
+    )
+      .then((entries) => {
+        if (!active) return;
+        setFileContentsByUrl((prev) => ({
+          ...prev,
+          ...Object.fromEntries(entries),
+        }));
+      })
+      .catch(() => {
+        // Fallback single-file fetch will retry for active file below.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [manifest.files]);
+
+  const codeFiles = manifest.files.filter(
+    (file) => file.type === 'dart' || file.type === 'shader'
+  );
+  const activeFile = codeFiles[activeFileIndex] ?? codeFiles[0];
+  const activeFileCode = activeFile ? fileContentsByUrl[activeFile.url] : undefined;
+  const activeFileError = activeFile ? fileErrorsByUrl[activeFile.url] : undefined;
+
+  useEffect(() => {
+    if (!activeFile || activeFileCode !== undefined) return;
+    fetchSourceForFile(activeFile.url);
+  }, [activeFile, activeFileCode, fetchSourceForFile]);
 
   const handleCopyCode = async () => {
     if (!activeFile) return;
-    if (await copyToClipboard(activeFile.code)) {
+    const code = activeFileCode ?? (await fetchSourceForFile(activeFile.url));
+    if (code && (await copyToClipboard(code))) {
       setCopiedCode(true);
       window.setTimeout(() => setCopiedCode(false), 1800);
     }
   };
 
   const handleCopyPrompt = async () => {
-    if (await copyToClipboard(component.aiPrompt)) {
+    const resolvedMap = { ...fileContentsByUrl };
+    const missingInstallable = manifest.files.filter(
+      (file) => file.installable && !resolvedMap[file.url]
+    );
+    if (missingInstallable.length > 0) {
+      await Promise.all(
+        missingInstallable.map(async (file) => {
+          const text = await fetchSourceForFile(file.url);
+          if (text) resolvedMap[file.url] = text;
+        })
+      );
+    }
+    const promptText = buildAiPromptFromManifest(manifest, resolvedMap);
+    if (await copyToClipboard(promptText)) {
       setCopiedPrompt(true);
       window.setTimeout(() => setCopiedPrompt(false), 1800);
     }
@@ -68,9 +180,12 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
         ? 'w-full max-w-[768px]'
         : 'w-full';
 
-  const iframeSrc = component.previewUrl
-    ? `${component.previewUrl}?theme=${previewTheme}`
+  const iframeSrc = manifest.preview.demoUrl
+    ? `${manifest.preview.demoUrl}&theme=${previewTheme}`
     : undefined;
+
+  const isScreenCategory = manifest.categories.includes('screens');
+  const dependenciesList = Object.entries(manifest.dependencies);
 
   return (
     <div className="subpage-container space-y-10">
@@ -106,7 +221,7 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            {component.previewUrl && component.previewImage && (
+            {manifest.preview.demoUrl && manifest.preview.screenshot && (
               <div className="inline-flex rounded border border-border p-0.5">
                 <button
                   type="button"
@@ -200,24 +315,20 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
         <div className="flex min-h-[440px] flex-1 items-center justify-center bg-[#edf1f6] p-4 sm:p-6">
           <div
             className={`mx-auto overflow-hidden rounded-md border border-border bg-[#060710] shadow-sm transition-all ${previewWidthClass} ${
-              isFullscreen
-                ? 'h-full'
-                : component.category === 'screens'
-                  ? 'h-[660px]'
-                  : 'h-[460px]'
+              isFullscreen ? 'h-full' : isScreenCategory ? 'h-[660px]' : 'h-[460px]'
             }`}
           >
             {previewMode === 'live' && iframeSrc ? (
               <iframe
                 key={iframeSrc}
                 src={iframeSrc}
-                title={`${component.name} Flutter Web preview`}
+                title={`${manifest.name} Flutter Web preview`}
                 className="h-full w-full border-0"
               />
-            ) : component.previewImage ? (
+            ) : manifest.preview.screenshot ? (
               <img
-                src={component.previewImage}
-                alt={`${component.name} preview screenshot`}
+                src={manifest.preview.screenshot}
+                alt={`${manifest.name} preview screenshot`}
                 className="h-full w-full object-cover"
               />
             ) : (
@@ -229,33 +340,68 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
         </div>
       </section>
 
-      {/* Source code & metadata */}
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      {/* Source code & registry metadata */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
-            {component.files.map((file, idx) => (
-              <button
-                key={file.fileName}
-                type="button"
-                onClick={() => setActiveFileIndex(idx)}
-                className={`rounded px-3 py-1.5 font-mono text-xs transition-colors ${
-                  activeFileIndex === idx
-                    ? 'bg-[#083da9] text-white'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {codeFiles.map((file, idx) => (
+                <button
+                  key={file.source}
+                  type="button"
+                  onClick={() => setActiveFileIndex(idx)}
+                  className={`rounded px-3 py-1.5 font-mono text-xs transition-colors ${
+                    activeFileIndex === idx
+                      ? 'bg-[#083da9] text-white'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {fileDisplayName(file)}
+                </button>
+              ))}
+            </div>
+
+            {activeFile && (
+              <a
+                href={activeFile.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
               >
-                {file.fileName}
-              </button>
-            ))}
+                <span>{activeFile.url}</span>
+                <ArrowUpRight size={11} />
+              </a>
+            )}
           </div>
 
           {activeFile && (
-            <CodeBlock
-              code={activeFile.code}
-              language={activeFile.language}
-              fileName={activeFile.fileName}
-              theme="dark"
-            />
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-background px-3.5 py-2 font-mono text-[11px] text-muted-foreground">
+                <span>Target: {activeFile.target}</span>
+                <span className="inline-flex items-center gap-1">
+                  <ShieldCheck size={12} className="text-[#083da9]" />
+                  sha256:{activeFile.sha256.slice(0, 16)}...
+                </span>
+              </div>
+
+              {activeFileCode !== undefined ? (
+                <CodeBlock
+                  code={activeFileCode}
+                  language="dart"
+                  fileName={activeFile.target}
+                  theme="dark"
+                  initialLines={30}
+                />
+              ) : activeFileError ? (
+                <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-6 font-mono text-xs text-red-600">
+                  Failed to load registry source ({activeFile.url}): {activeFileError}
+                </div>
+              ) : (
+                <div className="rounded-lg border border-border bg-[#0b1320] p-6 font-mono text-xs text-[#8899ae]">
+                  Fetching {activeFile.url} from registry...
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -265,41 +411,66 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
               Author
             </p>
             <div className="mt-2 flex items-center justify-between">
-              <span className="font-medium text-foreground">{component.author.name}</span>
-              {component.author.githubUrl && (
-                <a
-                  href={component.author.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  {component.author.handle} <ArrowUpRight size={12} />
-                </a>
-              )}
+              <span className="font-medium text-foreground">{manifest.author.name}</span>
+              <a
+                href={`https://github.com/${manifest.author.github}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+              >
+                @{manifest.author.github} <ArrowUpRight size={12} />
+              </a>
             </div>
           </div>
 
           <div className="border-t border-border pt-4">
             <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              Requirements
+              Registry &amp; Version
             </p>
             <dl className="mt-2 space-y-1.5 text-xs">
               <div className="flex justify-between gap-2">
+                <dt className="text-muted-foreground">Latest version</dt>
+                <dd className="font-mono text-foreground">v{manifest.latestVersion}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-muted-foreground">License</dt>
+                <dd className="font-mono text-foreground">{manifest.license}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">Category</dt>
                 <dd className="font-mono text-foreground">
-                  {component.category}
-                  {component.subcategory ? ` -> ${component.subcategory}` : ''}
+                  {manifest.categories.join(', ')}
+                  {manifest.subcategory ? ` -> ${manifest.subcategory}` : ''}
                 </dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">Flutter SDK</dt>
-                <dd className="font-mono text-foreground">{component.flutterSdk}</dd>
+                <dd className="font-mono text-foreground">{manifest.requirements.flutter}</dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <dt className="text-muted-foreground">Dart SDK</dt>
-                <dd className="font-mono text-foreground">{component.dartSdk}</dd>
+                <dd className="font-mono text-foreground">{manifest.requirements.dart}</dd>
               </div>
             </dl>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a
+                href={manifest.manifestUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded border border-border px-2 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+              >
+                <FileJson size={11} />
+                <span>{manifest.manifestUrl}</span>
+              </a>
+              <a
+                href={manifest.versionManifestUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded border border-border px-2 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+              >
+                <span>{manifest.versionManifestUrl}</span>
+              </a>
+            </div>
           </div>
 
           <div className="border-t border-border pt-4">
@@ -307,12 +478,12 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
               Platforms
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {component.platforms.map((platform) => (
+              {manifest.platforms.map((platform) => (
                 <span
                   key={platform}
                   className="rounded border border-border px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
                 >
-                  {platform}
+                  {formatPlatformLabel(platform)}
                 </span>
               ))}
             </div>
@@ -320,21 +491,21 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
 
           <div className="border-t border-border pt-4">
             <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              Dependencies &amp; Assets
+              Dependencies &amp; Pubspec
             </p>
-            {component.dependencies.length > 0 ? (
+            {dependenciesList.length > 0 ? (
               <ul className="mt-2 space-y-1.5 font-mono text-xs">
-                {component.dependencies.map((dep) => (
-                  <li key={dep.name} className="flex justify-between">
-                    <span>{dep.name}</span>
-                    <span className="text-muted-foreground">{dep.version}</span>
+                {dependenciesList.map(([name, version]) => (
+                  <li key={name} className="flex justify-between">
+                    <span>{name}</span>
+                    <span className="text-muted-foreground">{version}</span>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                Flutter SDK only (dart:math, material, services). No external packages, custom fonts,
-                assets, or shaders required.
+                Flutter SDK only (dart:math, material, services). No external pub.dev packages,
+                custom fonts, assets, or shaders required.
               </p>
             )}
           </div>
@@ -344,7 +515,7 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
               Installation
             </p>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              {component.installNotes}
+              {manifest.installNotes}
             </p>
           </div>
         </aside>

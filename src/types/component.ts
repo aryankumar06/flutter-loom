@@ -9,13 +9,13 @@ export type ComponentCategoryId =
   | 'buttons-controls'
   | 'creative-interactions';
 
-export type ComponentPlatform =
-  | 'Android'
-  | 'iOS'
-  | 'Web'
-  | 'macOS'
-  | 'Windows'
-  | 'Linux';
+export type RegistryPlatformId =
+  | 'android'
+  | 'ios'
+  | 'web'
+  | 'macos'
+  | 'windows'
+  | 'linux';
 
 export type ExploreSortOption = 'newest' | 'alphabetical' | 'category';
 
@@ -36,43 +36,91 @@ export interface ComponentCategoryMeta {
   subcategories?: string[];
 }
 
-export interface ComponentAuthor {
+export interface RegistryAuthor {
   name: string;
-  handle: string;
-  githubUrl?: string;
+  github: string;
 }
 
-export interface ComponentSourceFile {
-  fileName: string;
-  language: 'dart' | 'yaml';
-  code: string;
-}
-
-export interface ComponentDependency {
-  name: string;
+export interface VersionReference {
   version: string;
-  pubDevUrl?: string;
+  manifestUrl: string;
+  publishedAt?: string;
 }
 
-export interface FlutterComponent {
-  slug: string;
+export interface PublishedFileEntry {
+  source: string;
+  target: string;
+  type: 'dart' | 'asset' | 'shader' | 'font';
+  installable: boolean;
+  url: string;
+  sha256: string;
+  sizeBytes: number;
+}
+
+export interface FontAssetDeclaration {
+  asset: string;
+  weight?: number;
+  style?: 'normal' | 'italic';
+}
+
+export interface FontFamilyDeclaration {
+  family: string;
+  fonts: FontAssetDeclaration[];
+}
+
+export interface ComponentPubspecDeclaration {
+  assets: string[];
+  shaders: string[];
+  fonts: FontFamilyDeclaration[];
+}
+
+export interface RegistryPreviewMeta {
+  route: string;
+  demoEntrypoint: string;
+  demoWidget: string;
+  demoUrl: string;
+  screenshot: string | null;
+  video: string | null;
+}
+
+export interface RegistryIndexItem {
   name: string;
+  slug: string;
+  version: string;
+  latestVersion: string;
+  versions: VersionReference[];
   summary: string;
   description: string;
-  category: ComponentCategoryId;
+  author: RegistryAuthor;
+  license: string;
+  categories: ComponentCategoryId[];
   subcategory?: string;
   tags: string[];
-  author: ComponentAuthor;
-  flutterSdk: string;
-  dartSdk: string;
-  platforms: ComponentPlatform[];
-  dependencies: ComponentDependency[];
-  files: ComponentSourceFile[];
-  aiPrompt: string;
-  installNotes: string;
-  publishedAt: string;
-  previewUrl?: string;
-  previewImage?: string;
+  platforms: RegistryPlatformId[];
+  requirements: {
+    flutter: string;
+    dart: string;
+  };
+  dependencies: Record<string, string>;
+  preview: RegistryPreviewMeta;
+  manifestUrl: string;
+  versionManifestUrl: string;
+  publishedAt?: string;
   featured?: boolean;
+}
+
+export interface RegistryIndex {
+  schemaVersion: string;
+  registryVersion: string;
+  componentCount: number;
+  items: RegistryIndexItem[];
+}
+
+export interface PublishedComponentManifest extends RegistryIndexItem {
+  $schema: string;
+  schemaVersion: string;
+  files: PublishedFileEntry[];
+  pubspec: ComponentPubspecDeclaration;
+  installNotes?: string;
   relatedSlugs?: string[];
 }

@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryVersion": "1.0.0",
+  "componentCount": 1,
+  "items": [
+    {
+      "name": "Inbox Screen",
+      "slug": "inbox-screen",
+      "version": "1.0.0",
+      "latestVersion": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "manifestUrl": "/r/components/inbox-screen/1.0.0.json",
+          "publishedAt": "2026-12-04"
+        }
+      ],
+      "summary": "Reusable obsidian & gradient Messages screen with connected-people strip, search, All/Unread/Requests pills, and staggered conversation rows.",
+      "description": "A standalone, zero-dependency Inbox UI screen featuring a rounded 4-color gradient hero header with live search, dashed-circle compose strip, All/Unread/Requests filter tabs, incoming & outgoing connection request controls, pull-to-refresh, and spring-scale conversation rows.",
+      "author": {
+        "name": "Aryan Kumar",
+        "github": "aryankumar06"
+      },
+      "license": "MIT",
+      "categories": [
+        "screens"
+      ],
+      "subcategory": "Inbox UI",
+      "tags": [
+        "inbox",
+        "inbox-ui",
+        "screens",
+        "messaging",
+        "chat-list",
+        "requests",
+        "customscrollview"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "web",
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "requirements": {
+        "flutter": ">=3.27.0",
+        "dart": ">=3.6.0"
+      },
+      "dependencies": {},
+      "preview": {
+        "route": "inbox-screen",
+        "demoEntrypoint": "files/demo.dart",
+        "demoWidget": "InboxScreenDemo",
+        "demoUrl": "/flutter-preview/index.html?component=inbox-screen",
+        "screenshot": "/previews/inbox-screen.png",
+        "video": null
+      },
+      "manifestUrl": "/r/components/inbox-screen.json",
+      "versionManifestUrl": "/r/components/inbox-screen/1.0.0.json",
+      "publishedAt": "2026-12-04",
+      "featured": true
+    }
+  ]
+}

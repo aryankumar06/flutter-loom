@@ -7,40 +7,59 @@ import { siteConfig } from '@/lib/config/site';
 
 export const metadata: Metadata = {
   title: 'Contribute',
-  description: 'How Flutter developers can contribute UI components to Flutter Loom via GitHub.',
+  description: 'How Flutter developers can contribute components to Flutter Loom through the canonical registry.',
 };
 
 const METADATA_SCHEMA_SAMPLE = `{
-  "slug": "inbox-screen",
+  "$schema": "../../schemas/component.schema.json",
+  "schemaVersion": "1.0.0",
   "name": "Inbox Screen",
-  "category": "screens",
+  "slug": "inbox-screen",
+  "version": "1.0.0",
+  "categories": ["screens"],
   "subcategory": "Inbox UI",
-  "flutterSdk": ">=3.27.0",
-  "dartSdk": ">=3.6.0",
-  "platforms": ["Android", "iOS", "Web", "macOS", "Windows", "Linux"],
-  "dependencies": []
+  "requirements": {
+    "flutter": ">=3.27.0",
+    "dart": ">=3.6.0"
+  },
+  "platforms": ["android", "ios", "web", "macos", "windows", "linux"],
+  "dependencies": {},
+  "files": [
+    {
+      "source": "files/component.dart",
+      "target": "lib/screens/inbox_screen/component.dart",
+      "type": "dart",
+      "installable": true
+    },
+    {
+      "source": "files/demo.dart",
+      "target": "lib/screens/inbox_screen/demo.dart",
+      "type": "dart",
+      "installable": false
+    }
+  ]
 }`;
 
 const CONTRIBUTION_STEPS = [
   {
     step: '01',
-    title: 'Fork and clone the repository',
-    body: 'Start from main on GitHub and create a dedicated branch for your Flutter widget.',
+    title: 'Create registry/components/<slug>/',
+    body: 'Fork and clone main on GitHub, then create your component directory with component.json, files/component.dart, and files/demo.dart.',
   },
   {
     step: '02',
-    title: 'Prepare self-contained Dart source',
-    body: 'Keep dependencies minimal, target Material 3, and verify flutter analyze and widget tests pass.',
+    title: 'Declare metadata, files, and pubspec assets',
+    body: 'Specify exact Dart/Flutter constraints, allowed lib/ or assets/ target paths, and matching pubspec entries without duplicating files elsewhere.',
   },
   {
     step: '03',
-    title: 'Include complete component metadata',
-    body: 'Provide category, SDK constraints, supported platforms, installation notes, and an accurate AI build prompt.',
+    title: 'Generate and verify the registry',
+    body: 'Run npm run build:registry, npm run check:registry, npm run test:registry, and flutter analyze/test inside flutter_preview/.',
   },
   {
     step: '04',
     title: 'Open a GitHub pull request',
-    body: 'Include your demo screen and preview screenshot so maintainers can review and publish it.',
+    body: 'Bump semantic versions cleanly whenever updating previously released components—published version snapshots are immutable.',
   },
 ];
 
@@ -48,36 +67,14 @@ export default function ContributePage() {
   return (
     <main className="subpage-shell">
       <SubpageHero
-        kicker="Open Source Contributions"
-        title="Contribute to"
-        emphasis="Flutter Loom."
-        description="Submit reusable Flutter components via GitHub pull requests. Self-serve web uploads and accounts are out of scope."
-        actions={
-          <>
-            <a
-              href={siteConfig.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="empty-state-primary"
-            >
-              <span>Open GitHub repository</span>
-              <ArrowUpRight size={14} />
-            </a>
-            <a
-              href={siteConfig.issuesUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-md border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/20 inline-flex items-center gap-1.5"
-            >
-              <span>Propose a component</span>
-              <ArrowUpRight size={13} />
-            </a>
-          </>
-        }
+        kicker="Open Source"
+        title="Contribute a Flutter"
+        emphasis="component."
+        description="Submit clean, registry-validated widgets and screens through GitHub pull requests with generated preview routes and checksums."
       />
 
-      <div className="subpage-container space-y-12">
-        <section className="grid gap-4 sm:grid-cols-2">
+      <div className="subpage-container space-y-10">
+        <section className="grid gap-4 sm:grid-cols-2" aria-label="Contribution steps">
           {CONTRIBUTION_STEPS.map((item) => (
             <div key={item.step} className="rounded-lg border border-border bg-background p-5">
               <span className="font-mono text-xs text-[#083da9]">{item.step}</span>
@@ -87,26 +84,38 @@ export default function ContributePage() {
           ))}
         </section>
 
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-semibold text-foreground">Component metadata format</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Every published component follows the `FlutterComponent` schema defined in{' '}
-                <code className="font-mono text-xs">src/types/component.ts</code>.
-              </p>
-            </div>
-            <Link href="/docs" className="text-xs font-medium text-[#083da9] hover:underline">
-              Read full docs
-            </Link>
-          </div>
+        <section className="space-y-3 border-t border-border pt-8">
+          <h2 className="text-lg font-semibold text-foreground">
+            Canonical Component Manifest Sample
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Each component defines a single{' '}
+            <code className="font-mono text-xs">component.json</code> file validated against{' '}
+            <code className="font-mono text-xs">registry/schemas/component.schema.json</code>.
+          </p>
           <CodeBlock
             code={METADATA_SCHEMA_SAMPLE}
             language="json"
-            fileName="component-metadata.json"
+            fileName="registry/components/inbox-screen/component.json"
             theme="dark"
+            initialLines={30}
           />
         </section>
+
+        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-8">
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="empty-state-primary"
+          >
+            <span>Open GitHub repository</span>
+            <ArrowUpRight size={14} />
+          </a>
+          <Link href="/docs" className="empty-state-btn">
+            <span>Read registry docs</span>
+          </Link>
+        </div>
       </div>
     </main>
   );

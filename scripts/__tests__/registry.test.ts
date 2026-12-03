@@ -1,0 +1,328 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, it } from 'node:test';
+import {
+  buildRegistry,
+  checkRegistry,
+  validateRegistry,
+} from '../lib/registry-core.ts';
+
+const tempDirs: string[] = [];
+
+function createTempWorkspace(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flutter-loom-registry-'));
+  tempDirs.push(dir);
+  fs.mkdirSync(path.join(dir, 'registry/components'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'public/previews'), { recursive: true });
+  return dir;
+}
+
+function writeComponentFixture(
+  rootDir: string,
+  slug: string,
+  overrides: Record<string, unknown> = {},
+  options: {
+    componentCode?: string;
+    demoCode?: string;
+    omitComponentFile?: boolean;
+    extraFiles?: Array<{ relPath: string; content: string }>;
+  } = {}
+): string {
+  const compDir = path.join(rootDir, 'registry/components', slug);
+  fs.mkdirSync(path.join(compDir, 'files'), { recursive: true });
+
+  const componentCode =
+    options.componentCode ??
+    `import 'package:flutter/material.dart';\n\nclass SampleWidget extends StatelessWidget {\n  const SampleWidget({super.key});\n  @override\n  Widget build(BuildContext context) => const SizedBox();\n}\n`;
+
+  const demoCode =
+    options.demoCode ??
+    `import 'package:flutter/material.dart';\nimport 'component.dart';\n\nclass SampleWidgetDemo extends StatelessWidget {\n  const SampleWidgetDemo({super.key, this.initialLightMode = false});\n  final bool initialLightMode;\n  @override\n  Widget build(BuildContext context) => const SampleWidget();\n}\n`;
+
+  if (!options.omitComponentFile) {
+    fs.writeFileSync(path.join(compDir, 'files/component.dart'), componentCode, 'utf8');
+  }
+  fs.writeFileSync(path.join(compDir, 'files/demo.dart'), demoCode, 'utf8');
+
+  for (const extra of options.extraFiles ?? []) {
+    const absExtra = path.join(compDir, extra.relPath);
+    fs.mkdirSync(path.dirname(absExtra), { recursive: true });
+    fs.writeFileSync(absExtra, extra.content, 'utf8');
+  }
+
+  const baseManifest: Record<string, unknown> = {
+    $schema: '../../schemas/component.schema.json',
+    schemaVersion: '1.0.0',
+    name: 'Sample Widget',
+    slug,
+    version: '1.0.0',
+    description: 'Reusable sample widget fixture for automated registry verification.',
+    author: {
+      name: 'Aryan Kumar',
+      github: 'aryankumar06',
+    },
+    license: 'MIT',
+    categories: ['screens'],
+    tags: ['sample', 'widget'],
+    requirements: {
+      flutter: '>=3.27.0',
+      dart: '>=3.6.0',
+    },
+    platforms: ['android', 'ios', 'web'],
+    dependencies: {},
+    files: [
+      {
+        source: 'files/component.dart',
+        target: `lib/widgets/${slug.replace(/-/g, '_')}/component.dart`,
+        type: 'dart',
+        installable: true,
+      },
+      {
+        source: 'files/demo.dart',
+        target: `lib/widgets/${slug.replace(/-/g, '_')}/demo.dart`,
+        type: 'dart',
+        installable: false,
+      },
+    ],
+    pubspec: {
+      assets: [],
+      shaders: [],
+      fonts: [],
+    },
+    preview: {
+      route: slug,
+      demoEntrypoint: 'files/demo.dart',
+      screenshot: null,
+      video: null,
+    },
+    ...overrides,
+  };
+
+  fs.writeFileSync(
+    path.join(compDir, 'component.json'),
+    `${JSON.stringify(baseManifest, null, 2)}\n`,
+    'utf8'
+  );
+  return compDir;
+}
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop();
+    if (dir && fs.existsSync(dir)) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+describe('Flutter Loom Component Registry', () => {
+  it('validates the canonical inbox-screen registry in the repository', () => {
+    const result = validateRegistry(process.cwd());
+    assert.equal(result.valid, true, `Expected repo registry to validate, got: ${result.errors.join('; ')}`);
+    assert.equal(result.components.length, 1);
+    assert.equal(result.components[0]?.manifest.slug, 'inbox-screen');
+  });
+
+  it('validates a compliant component manifest and detects demo widget class', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(root, 'sample-card');
+
+    const result = validateRegistry(root);
+    assert.equal(result.valid, true);
+    assert.equal(result.errors.length, 0);
+    assert.equal(result.components[0]?.demoWidget, 'SampleWidgetDemo');
+  });
+
+  it('rejects invalid manifests missing required fields', () => {
+    const root = createTempWorkspace();
+    const compDir = writeComponentFixture(root, 'broken-card');
+    const broken = JSON.parse(
+      fs.readFileSync(path.join(compDir, 'component.json'), 'utf8')
+    ) as Record<string, unknown>;
+    delete broken.license;
+    delete broken.requirements;
+    fs.writeFileSync(path.join(compDir, 'component.json'), JSON.stringify(broken), 'utf8');
+
+    const result = validateRegistry(root);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((e) => e.includes('Missing required field "license"')));
+    assert.ok(result.errors.some((e) => e.includes('Missing required field "requirements"')));
+  });
+
+  it('rejects duplicate slugs across component directories', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(root, 'alpha-card');
+    writeComponentFixture(root, 'beta-card', { slug: 'alpha-card' });
+
+    const result = validateRegistry(root);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((e) => e.includes('Duplicate component slug "alpha-card"')));
+  });
+
+  it('rejects invalid semantic versions', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(root, 'bad-semver', { version: 'v1.0' });
+
+    const result = validateRegistry(root);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((e) => e.includes('Invalid semantic version')));
+  });
+
+  it('rejects missing declared source files', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(root, 'missing-src', {}, { omitComponentFile: true });
+
+    const result = validateRegistry(root);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((e) => e.includes('Missing declared source file')));
+  });
+
+  it('rejects unsafe destination paths, path traversal, and executable extensions', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(
+      root,
+      'unsafe-targets',
+      {
+        files: [
+          {
+            source: 'files/component.dart',
+            target: '../outside/evil.dart',
+            type: 'dart',
+            installable: true,
+          },
+          {
+            source: 'files/install.sh',
+            target: 'lib/install.sh',
+            type: 'asset',
+            installable: true,
+          },
+          {
+            source: 'files/demo.dart',
+            target: 'lib/widgets/unsafe_targets/demo.dart',
+            type: 'dart',
+            installable: false,
+          },
+        ],
+      },
+      {
+        extraFiles: [{ relPath: 'files/install.sh', content: '#!/bin/sh\necho pwn\n' }],
+      }
+    );
+
+    const result = validateRegistry(root);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((e) => e.includes('Invalid target path "../outside/evil.dart"')));
+    assert.ok(result.errors.some((e) => e.includes('Blocked executable or script extension')));
+  });
+
+  it('rejects undeclared assets, shaders, and malformed dependency constraints', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(root, 'missing-assets', {
+      dependencies: {
+        bad_pkg: 'https://evil.example/pkg.tar.gz',
+      },
+      pubspec: {
+        assets: ['assets/noise.png'],
+        shaders: ['shaders/glow.frag'],
+        fonts: [],
+      },
+    });
+
+    const result = validateRegistry(root);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((e) => e.includes('Invalid dependency constraint for "bad_pkg"')));
+    assert.ok(result.errors.some((e) => e.includes('Declared pubspec asset "assets/noise.png"')));
+    assert.ok(result.errors.some((e) => e.includes('Declared pubspec shader "shaders/glow.frag"')));
+  });
+
+  it('computes accurate SHA-256 checksums, writes static manifests, and generates Dart preview registry', () => {
+    const root = createTempWorkspace();
+    const customCode = `import 'package:flutter/material.dart';\n\nclass HashCard extends StatelessWidget {\n  const HashCard({super.key});\n  @override\n  Widget build(BuildContext context) => const SizedBox();\n}\n`;
+    writeComponentFixture(root, 'hash-card', {}, { componentCode: customCode });
+
+    const buildRes = buildRegistry({ rootDir: root });
+    assert.equal(buildRes.ok, true, buildRes.errors.join('; '));
+
+    const indexPath = path.join(root, 'public/r/registry.json');
+    const latestManifestPath = path.join(root, 'public/r/components/hash-card.json');
+    const versionManifestPath = path.join(root, 'public/r/components/hash-card/1.0.0.json');
+    const rawFilePath = path.join(root, 'public/r/files/hash-card/1.0.0/component.dart');
+    const dartRegistryPath = path.join(root, 'flutter_preview/lib/generated/demo_registry.dart');
+
+    assert.equal(fs.existsSync(indexPath), true);
+    assert.equal(fs.existsSync(latestManifestPath), true);
+    assert.equal(fs.existsSync(versionManifestPath), true);
+    assert.equal(fs.existsSync(rawFilePath), true);
+    assert.equal(fs.existsSync(dartRegistryPath), true);
+
+    const versionManifest = JSON.parse(fs.readFileSync(versionManifestPath, 'utf8')) as {
+      files: Array<{ source: string; url: string; sha256: string }>;
+    };
+    const compFileEntry = versionManifest.files.find((f) => f.source === 'files/component.dart');
+    assert.ok(compFileEntry);
+    assert.equal(compFileEntry.url, '/r/files/hash-card/1.0.0/component.dart');
+    assert.equal(
+      compFileEntry.sha256,
+      crypto.createHash('sha256').update(customCode).digest('hex')
+    );
+
+    const dartRegistry = fs.readFileSync(dartRegistryPath, 'utf8');
+    assert.ok(dartRegistry.includes("'hash-card':"));
+    assert.ok(dartRegistry.includes('SampleWidgetDemo'));
+
+    const checkRes = checkRegistry(root);
+    assert.equal(checkRes.ok, true, checkRes.errors.join('; '));
+  });
+
+  it('enforces version immutability and preserves older versions upon semver bump', () => {
+    const root = createTempWorkspace();
+    const compDir = writeComponentFixture(root, 'ver-card');
+
+    const firstBuild = buildRegistry({ rootDir: root });
+    assert.equal(firstBuild.ok, true);
+
+    // Identical rebuild at 1.0.0 succeeds without rewriting immutable version manifest.
+    const v1Path = path.join(root, 'public/r/components/ver-card/1.0.0.json');
+    const originalV1Stat = fs.statSync(v1Path).mtimeMs;
+    const secondBuild = buildRegistry({ rootDir: root });
+    assert.equal(secondBuild.ok, true);
+    assert.equal(fs.statSync(v1Path).mtimeMs, originalV1Stat);
+
+    // Modifying component.dart without bumping version must fail build & check!
+    fs.writeFileSync(
+      path.join(compDir, 'files/component.dart'),
+      "// modified without version bump\nimport 'package:flutter/material.dart';\n",
+      'utf8'
+    );
+    const tamperedBuild = buildRegistry({ rootDir: root });
+    assert.equal(tamperedBuild.ok, false);
+    assert.ok(tamperedBuild.errors.some((e) => e.includes('Immutability violation')));
+
+    const tamperedCheck = checkRegistry(root);
+    assert.equal(tamperedCheck.ok, false);
+
+    // Bumping version to 1.1.0 publishes 1.1.0.json while preserving 1.0.0.json.
+    const manifestJson = JSON.parse(
+      fs.readFileSync(path.join(compDir, 'component.json'), 'utf8')
+    ) as Record<string, unknown>;
+    manifestJson.version = '1.1.0';
+    fs.writeFileSync(path.join(compDir, 'component.json'), JSON.stringify(manifestJson, null, 2));
+
+    const bumpBuild = buildRegistry({ rootDir: root });
+    assert.equal(bumpBuild.ok, true, bumpBuild.errors.join('; '));
+    assert.equal(fs.existsSync(v1Path), true);
+    assert.equal(fs.existsSync(path.join(root, 'public/r/components/ver-card/1.1.0.json')), true);
+
+    const latestManifest = JSON.parse(
+      fs.readFileSync(path.join(root, 'public/r/components/ver-card.json'), 'utf8')
+    ) as { latestVersion: string; versions: Array<{ version: string }> };
+    assert.equal(latestManifest.latestVersion, '1.1.0');
+    assert.deepEqual(
+      latestManifest.versions.map((v) => v.version),
+      ['1.1.0', '1.0.0']
+    );
+  });
+});

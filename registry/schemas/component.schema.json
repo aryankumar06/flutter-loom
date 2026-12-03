@@ -1,0 +1,259 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://flutterloom.dev/schemas/component.schema.json",
+  "title": "Flutter Loom Component Manifest",
+  "description": "Canonical component.json specification for Flutter Loom registry components.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "name",
+    "slug",
+    "version",
+    "description",
+    "author",
+    "license",
+    "categories",
+    "tags",
+    "requirements",
+    "platforms",
+    "dependencies",
+    "files",
+    "pubspec",
+    "preview"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 240
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 1000
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "github"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "github": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$"
+        }
+      }
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "screens",
+          "3d-depth",
+          "animations",
+          "glass-materials",
+          "background-effects",
+          "cards",
+          "navigation",
+          "buttons-controls",
+          "creative-interactions"
+        ]
+      }
+    },
+    "subcategory": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["flutter", "dart"],
+      "properties": {
+        "flutter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dart": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["android", "ios", "web", "macos", "windows", "linux"]
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z_][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "target", "type", "installable"],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": ["dart", "asset", "shader", "font"]
+          },
+          "installable": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "pubspec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assets", "shaders", "fonts"],
+      "properties": {
+        "assets": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "shaders": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "fonts"],
+            "properties": {
+              "family": { "type": "string", "minLength": 1 },
+              "fonts": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["asset"],
+                  "properties": {
+                    "asset": { "type": "string", "minLength": 1 },
+                    "weight": { "type": "integer" },
+                    "style": { "type": "string", "enum": ["normal", "italic"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "installNotes": {
+      "type": "string"
+    },
+    "publishedAt": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "featured": {
+      "type": "boolean"
+    },
+    "relatedSlugs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route", "demoEntrypoint"],
+      "properties": {
+        "route": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "demoEntrypoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "demoWidget": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9_]*$"
+        },
+        "screenshot": {
+          "type": ["string", "null"]
+        },
+        "video": {
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}

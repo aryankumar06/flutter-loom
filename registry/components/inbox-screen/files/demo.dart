@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/inbox_screen.dart';
+import 'component.dart';
 
 /// Interactive demo showcasing [InboxScreen] with live search, filter pills,
 /// incoming request acceptance/decline, and a compose sheet.

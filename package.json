@@ -8,7 +8,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "validate:registry": "node scripts/validate-registry.ts",
+    "build:registry": "node scripts/build-registry.ts",
+    "check:registry": "node scripts/check-registry.ts",
+    "test:registry": "node --test scripts/__tests__/registry.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

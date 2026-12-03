@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_loom_preview/demos/inbox_screen_demo.dart';
-import 'package:flutter_loom_preview/widgets/inbox_screen.dart';
+import 'package:flutter_loom_preview/generated/components/inbox_screen/component.dart';
+import 'package:flutter_loom_preview/generated/components/inbox_screen/demo.dart';
+import 'package:flutter_loom_preview/generated/demo_registry.dart';
+import 'package:flutter_loom_preview/main.dart';
 
 void main() {
-  testWidgets('InboxScreen renders gradient hero, search bar, and threads', (
+  testWidgets('Generated demoRegistry resolves inbox-screen preview route', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: InboxScreenDemo()));
+    expect(demoRegistry.containsKey('inbox-screen'), isTrue);
+
+    await tester.pumpWidget(
+      const FlutterLoomPreviewApp(componentSlug: 'inbox-screen'),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(InboxScreen), findsOneWidget);
@@ -15,6 +21,21 @@ void main() {
     expect(find.text('Connected'), findsOneWidget);
     expect(find.text('Aryan Kumar'), findsOneWidget);
     expect(find.text('Maya Lin'), findsOneWidget);
+  });
+
+  testWidgets('FlutterLoomPreviewApp shows not-found screen for unknown slug', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const FlutterLoomPreviewApp(componentSlug: 'missing-component'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Component preview not found'), findsOneWidget);
+    expect(
+      find.text('No registered preview matched "missing-component".'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('InboxScreen filters unread threads and requests tabs', (

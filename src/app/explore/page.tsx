@@ -2,20 +2,23 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { SubpageHero } from '@/components/layout/SubpageHero';
 import { ExploreClient } from '@/components/gallery/ExploreClient';
+import { getAllComponents } from '@/lib/registry';
 
 export const metadata: Metadata = {
   title: 'Explore Components',
-  description: 'Search and filter Flutter UI components, animations, and Material 3 widgets.',
+  description: 'Search and filter Flutter UI components, screens, animations, and Material 3 widgets.',
 };
 
 export default function ExplorePage() {
+  const initialItems = getAllComponents();
+
   return (
     <main className="subpage-shell">
       <SubpageHero
         kicker="Component Discovery"
         title="Explore Flutter"
         emphasis="components."
-        description="Search published widgets, filter across eight interaction categories, and inspect Dart code with agent prompts."
+        description="Search published screens and widgets, filter across categories and tags, and inspect canonical registry Dart source with agent prompts."
       />
       <Suspense
         fallback={
@@ -24,7 +27,7 @@ export default function ExplorePage() {
           </div>
         }
       >
-        <ExploreClient />
+        <ExploreClient initialItems={initialItems} />
       </Suspense>
     </main>
   );
