@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report a bug in a registry component, the website, or flutter_loom_cli
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - Registry Component
+        - Flutter Loom CLI (flutter_loom)
+        - Website / Preview
+        - Validation / Tooling Scripts
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      placeholder: Clear summary of the unexpected behavior and error message.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: Commands run, component slug/version, and Flutter SDK version.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment Details
+      placeholder: OS, `flutter --version`, `dart --version`, `node -v`.

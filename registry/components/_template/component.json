@@ -1,0 +1,52 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "schemaVersion": "1.0.0",
+  "name": "Example Component",
+  "slug": "example-component",
+  "version": "1.0.0",
+  "summary": "Concise one-line summary of what this Flutter UI component does.",
+  "description": "Clear technical description of the widget, animations, layout behavior, and customization options.",
+  "author": {
+    "name": "Your Name",
+    "github": "your-github-handle"
+  },
+  "license": "MIT",
+  "categories": ["cards"],
+  "subcategory": null,
+  "tags": ["card", "flutter", "material-3"],
+  "requirements": {
+    "flutter": ">=3.27.0",
+    "dart": ">=3.6.0"
+  },
+  "platforms": ["android", "ios", "web", "macos", "windows", "linux"],
+  "dependencies": {},
+  "files": [
+    {
+      "source": "files/component.dart",
+      "target": "lib/widgets/example_component/component.dart",
+      "type": "dart",
+      "installable": true
+    },
+    {
+      "source": "files/demo.dart",
+      "target": "lib/widgets/example_component/demo.dart",
+      "type": "dart",
+      "installable": false
+    }
+  ],
+  "pubspec": {
+    "assets": [],
+    "shaders": [],
+    "fonts": []
+  },
+  "installNotes": "Import lib/widgets/example_component/component.dart into your Flutter screen. No extra packages required.",
+  "publishedAt": "2026-12-04",
+  "featured": false,
+  "preview": {
+    "route": "example-component",
+    "demoEntrypoint": "files/demo.dart",
+    "demoWidget": "ExampleComponentDemo",
+    "screenshot": "files/preview.png",
+    "video": null
+  }
+}

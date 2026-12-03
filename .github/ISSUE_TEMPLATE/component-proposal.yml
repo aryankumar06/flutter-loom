@@ -1,0 +1,61 @@
+name: Component Proposal
+description: Propose a new Flutter UI component or screen for the Flutter Loom registry
+title: "[Component Proposal]: "
+labels: ["component-proposal", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a new reusable Flutter widget, animation, shader, or screen before opening a Pull Request.
+  - type: input
+    id: component_name
+    attributes:
+      label: Component Name
+      placeholder: e.g. Morphing Glass Tab Bar
+    validations:
+      required: true
+  - type: input
+    id: slug
+    attributes:
+      label: Proposed Registry Slug
+      placeholder: e.g. morphing-glass-tab-bar
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Primary Category
+      options:
+        - screens
+        - 3d-depth
+        - animations
+        - glass-materials
+        - background-effects
+        - cards
+        - navigation
+        - buttons-controls
+        - creative-interactions
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Interactive Behavior
+      placeholder: Describe what this widget renders, animations/shaders involved, and its public API.
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Proposed External Dependencies
+      description: Prefer zero external dependencies where practical. List any required pub.dev packages.
+      placeholder: None (Flutter SDK only)
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Contributor Readiness
+      options:
+        - label: I have checked that an equivalent component does not already exist in the registry.
+          required: true
+        - label: I plan to submit clean, reusable Dart code with widget tests and a demo preview.
+          required: true

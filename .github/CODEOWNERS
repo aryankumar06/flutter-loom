@@ -1,0 +1,6 @@
+# Maintainer approval required for all component registry, tooling, and workflow changes
+* @aryankumar06
+/registry/ @aryankumar06
+/scripts/ @aryankumar06
+/packages/ @aryankumar06
+/.github/ @aryankumar06

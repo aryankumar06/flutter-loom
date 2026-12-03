@@ -1,0 +1,75 @@
+name: Validate Component PR
+
+on:
+  pull_request:
+    branches:
+      - main
+
+# Strict read-only permissions for untrusted fork pull requests; never deploy or expose secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-validate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-contribution:
+    name: Validate Registry, Flutter & Website
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head commit
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Set up Flutter & Dart SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Install Flutter & CLI Dart dependencies
+        run: |
+          (cd flutter_preview && flutter pub get)
+          (cd packages/flutter_loom_cli && dart pub get)
+
+      - name: Validate canonical registry manifests & security rules
+        run: npm run validate:registry
+
+      - name: Run registry schema, checksum, security & immutability tests
+        run: npm run test:registry
+
+      - name: Build registry into temporary directory (non-mutating check)
+        run: |
+          TMP_REG="$(mktemp -d)"
+          npm run build:registry -- --out "$TMP_REG"
+          test -f "$TMP_REG/registry.json"
+          rm -rf "$TMP_REG"
+
+      - name: Check Dart formatting across canonical components and preview runner
+        run: |
+          dart format --language-version=3.6 --output=none --set-exit-if-changed registry/components/*/files/*.dart
+          (cd flutter_preview && dart format --output=none --set-exit-if-changed .)
+
+      - name: Run Flutter static analysis and widget tests
+        run: |
+          (cd flutter_preview && flutter analyze --fatal-infos && flutter test)
+
+      - name: Build Flutter Web preview bundle
+        run: |
+          (cd flutter_preview && flutter build web --release --base-href /flutter-preview/)
+
+      - name: Run CLI static analysis and test suite
+        run: |
+          (cd packages/flutter_loom_cli && dart format --output=none --set-exit-if-changed . && dart analyze --fatal-infos && dart test)
+
+      - name: Run Next.js typecheck, lint & production export build
+        run: npm run typecheck && npm run lint && npm run build

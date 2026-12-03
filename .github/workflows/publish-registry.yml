@@ -1,0 +1,102 @@
+name: Verify Published Registry
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-main-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-release-artifacts:
+    name: Verify Registry & Production Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Set up Flutter & Dart SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          (cd flutter_preview && flutter pub get)
+          (cd packages/flutter_loom_cli && dart pub get)
+
+      - name: Validate & check registry consistency
+        run: |
+          npm run validate:registry
+          npm run check:registry
+          npm run test:registry
+
+      - name: Run Flutter preview & CLI verification
+        run: |
+          (cd flutter_preview && dart format --output=none --set-exit-if-changed . && flutter analyze --fatal-infos && flutter test && flutter build web --release --base-href /flutter-preview/)
+          (cd packages/flutter_loom_cli && dart format --output=none --set-exit-if-changed . && dart analyze --fatal-infos && dart test)
+
+      - name: Build static website bundle (also deployed via Vercel Git integration)
+        run: |
+          npm run typecheck && npm run lint && npm run build
+          test -f out/r/registry.json
+
+  verify-live-endpoints:
+    name: Verify Deployed /r/ Endpoints
+    needs: verify-release-artifacts
+    if: ${{ vars.PUBLIC_REGISTRY_URL != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify live /r/registry.json and component artifacts after Vercel deploy
+        env:
+          PUBLIC_REGISTRY_URL: ${{ vars.PUBLIC_REGISTRY_URL }}
+        run: |
+          node -e '
+            const base = process.env.PUBLIC_REGISTRY_URL.replace(/\/$/, "");
+            async function run() {
+              // Brief retry loop while Vercel Git integration completes rollout.
+              let indexData = null;
+              for (let attempt = 1; attempt <= 12; attempt++) {
+                const res = await fetch(`${base}/registry.json`);
+                if (res.ok) {
+                  indexData = await res.json();
+                  break;
+                }
+                await new Promise((r) => setTimeout(r, 10000));
+              }
+              if (!indexData || !Array.isArray(indexData.items)) {
+                throw new Error(`Failed to fetch valid ${base}/registry.json`);
+              }
+              console.log(`Verified ${indexData.items.length} registry item(s) at ${base}/registry.json`);
+              for (const item of indexData.items) {
+                const manifestPath = item.manifestUrl.replace(/^\/r/, "");
+                const manifestRes = await fetch(`${base}${manifestPath}`);
+                if (!manifestRes.ok) {
+                  throw new Error(`Manifest check failed: ${base}${manifestPath} (${manifestRes.status})`);
+                }
+                const manifest = await manifestRes.json();
+                for (const file of manifest.files) {
+                  const filePath = file.url.replace(/^\/r/, "");
+                  const fileRes = await fetch(`${base}${filePath}`);
+                  if (!fileRes.ok) {
+                    throw new Error(`File check failed: ${base}${filePath} (${fileRes.status})`);
+                  }
+                }
+              }
+            }
+            run().catch((err) => { console.error(err); process.exit(1); });
+          '

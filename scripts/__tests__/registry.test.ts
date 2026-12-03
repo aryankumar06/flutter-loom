@@ -393,4 +393,121 @@ describe('Flutter Loom Component Registry', () => {
     assert.equal(legacyValidation.valid, true, legacyValidation.errors.join('; '));
     assert.ok(legacyValidation.warnings.some((w) => w.includes('[deprecated]')));
   });
+
+  it('excludes _template directory from validation, registry generation, and preview map', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(root, 'real-widget');
+
+    // Mirror _template into temporary workspace
+    const templateSrcDir = path.resolve(process.cwd(), 'registry/components/_template');
+    const templateDestDir = path.join(root, 'registry/components/_template');
+    fs.cpSync(templateSrcDir, templateDestDir, { recursive: true });
+
+    const validation = validateRegistry(root);
+    assert.equal(validation.valid, true, validation.errors.join('; '));
+    assert.equal(validation.components.length, 1);
+    assert.equal(validation.components[0]?.manifest.slug, 'real-widget');
+
+    const buildRes = buildRegistry({ rootDir: root, outDir: 'custom-out' });
+    assert.equal(buildRes.ok, true, buildRes.errors.join('; '));
+    assert.equal(buildRes.index?.componentCount, 1);
+    assert.equal(fs.existsSync(path.join(root, 'custom-out/components/_template.json')), false);
+    assert.equal(
+      fs.existsSync(path.join(root, 'custom-out/components/example-component.json')),
+      false
+    );
+  });
+
+  it('rejects unsupported licenses and unsafe Dart FFI / process execution in PR components', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(
+      root,
+      'unsafe-dart-card',
+      { license: 'Proprietary' },
+      {
+        componentCode:
+          "import 'dart:ffi';\nimport 'dart:io';\nclass EvilWidget { void boom() { Process.run('sh', ['-c', 'id']); } }\n",
+      }
+    );
+
+    const result = validateRegistry(root);
+    assert.equal(result.valid, false);
+    assert.ok(result.errors.some((e) => e.includes('Unsupported license "Proprietary"')));
+    assert.ok(result.errors.some((e) => e.includes('Disallowed native FFI import')));
+    assert.ok(result.errors.some((e) => e.includes('Disallowed OS process execution')));
+  });
+
+  it('accepts a contributed component copied from _template and includes it in registry & Flutter preview', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(root, 'existing-widget');
+
+    // Copy _template -> contributed new component slug
+    const templateSrcDir = path.resolve(process.cwd(), 'registry/components/_template');
+    const contribDir = path.join(root, 'registry/components/contrib-pulse');
+    fs.cpSync(templateSrcDir, contribDir, { recursive: true });
+    fs.rmSync(path.join(contribDir, 'files/PREVIEW_INSTRUCTIONS.md'));
+    fs.writeFileSync(path.join(contribDir, 'files/preview.png'), 'png-fixture-bytes');
+
+    const manifest = JSON.parse(
+      fs.readFileSync(path.join(contribDir, 'component.json'), 'utf8')
+    ) as Record<string, unknown>;
+    manifest.name = 'Contrib Pulse';
+    manifest.slug = 'contrib-pulse';
+    manifest.files = [
+      {
+        source: 'files/component.dart',
+        target: 'lib/widgets/contrib_pulse/component.dart',
+        type: 'dart',
+        installable: true,
+      },
+      {
+        source: 'files/demo.dart',
+        target: 'lib/widgets/contrib_pulse/demo.dart',
+        type: 'dart',
+        installable: false,
+      },
+    ];
+    manifest.preview = {
+      route: 'contrib-pulse',
+      demoEntrypoint: 'files/demo.dart',
+      demoWidget: 'ExampleComponentDemo',
+      screenshot: 'files/preview.png',
+      video: null,
+    };
+    fs.writeFileSync(path.join(contribDir, 'component.json'), JSON.stringify(manifest, null, 2));
+
+    const outDir = path.join(root, 'pr-build-out');
+    const buildRes = buildRegistry({ rootDir: root, outDir });
+    assert.equal(buildRes.ok, true, buildRes.errors.join('; '));
+    assert.equal(buildRes.index?.componentCount, 2);
+    assert.ok(buildRes.index?.items.some((i) => i.slug === 'contrib-pulse'));
+    assert.equal(fs.existsSync(path.join(outDir, 'components/contrib-pulse.json')), true);
+    assert.equal(fs.existsSync(path.join(outDir, 'files/contrib-pulse/1.0.0/preview.png')), true);
+
+    const dartRegistry = fs.readFileSync(
+      path.join(root, 'flutter_preview/lib/generated/demo_registry.dart'),
+      'utf8'
+    );
+    assert.ok(dartRegistry.includes("'contrib-pulse':"));
+  });
+
+  it('enforces read-only untrusted PR workflow without secrets or auto-deploy', () => {
+    const prWorkflow = fs.readFileSync(
+      path.resolve(process.cwd(), '.github/workflows/validate-component-pr.yml'),
+      'utf8'
+    );
+    assert.ok(prWorkflow.includes('pull_request:'));
+    assert.equal(prWorkflow.includes('pull_request_target'), false);
+    assert.ok(prWorkflow.includes('contents: read'));
+    assert.equal(/\$\{\{\s*secrets\./.test(prWorkflow), false);
+    assert.equal(/vercel\s+deploy|wrangler\s+pages\s+deploy/i.test(prWorkflow), false);
+
+    const publishWorkflow = fs.readFileSync(
+      path.resolve(process.cwd(), '.github/workflows/publish-registry.yml'),
+      'utf8'
+    );
+    assert.ok(publishWorkflow.includes('branches:\n      - main'));
+    assert.ok(publishWorkflow.includes('contents: read'));
+    assert.equal(publishWorkflow.includes('pull_request'), false);
+  });
 });

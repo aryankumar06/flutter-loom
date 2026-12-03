@@ -83,6 +83,29 @@ export const ALLOWED_PREVIEW_IMAGE_EXTENSIONS = new Set([
   '.svg',
 ]);
 
+export const ALLOWED_LICENSES = new Set([
+  'MIT',
+  'BSD-3-Clause',
+  'BSD-2-Clause',
+  'Apache-2.0',
+  'ISC',
+]);
+
+const UNSAFE_DART_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
+  {
+    pattern: /import\s+['"]dart:ffi['"]/,
+    reason: 'Disallowed native FFI import (`dart:ffi`) in UI component.',
+  },
+  {
+    pattern: /import\s+['"]dart:mirrors['"]/,
+    reason: 'Disallowed reflection import (`dart:mirrors`) in UI component.',
+  },
+  {
+    pattern: /\bProcess\.(?:run|runSync|start)\s*\(/,
+    reason: 'Disallowed OS process execution (`Process.run`/`start`) in UI component.',
+  },
+];
+
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SEMVER_REGEX =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
@@ -399,7 +422,7 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
 
   const entries = fs
     .readdirSync(componentsRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_'))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   if (entries.length === 0) {
@@ -505,6 +528,10 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
     }
     if (typeof rawManifest.license !== 'string' || rawManifest.license.trim().length === 0) {
       componentErrors.push(`${prefix} "license" is required.`);
+    } else if (!ALLOWED_LICENSES.has(rawManifest.license.trim())) {
+      componentErrors.push(
+        `${prefix} Unsupported license "${rawManifest.license}". Allowed: ${[...ALLOWED_LICENSES].join(', ')}.`
+      );
     }
 
     if (!isPlainObject(rawManifest.author)) {
@@ -688,6 +715,14 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
         }
 
         const contentBuffer = fs.readFileSync(absSourcePath);
+        if (fileType === 'dart') {
+          const dartSource = contentBuffer.toString('utf8');
+          for (const rule of UNSAFE_DART_PATTERNS) {
+            if (rule.pattern.test(dartSource)) {
+              componentErrors.push(`${prefix} Unsafe Dart code in "${source}": ${rule.reason}`);
+            }
+          }
+        }
         validatedFiles.push({
           source,
           target,
