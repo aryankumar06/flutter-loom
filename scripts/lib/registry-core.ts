@@ -75,6 +75,14 @@ export const ALLOWED_EXTENSIONS_BY_TYPE: Record<RegistryFileType, ReadonlySet<st
   font: new Set(['.ttf', '.otf', '.woff2']),
 };
 
+export const ALLOWED_PREVIEW_IMAGE_EXTENSIONS = new Set([
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.svg',
+]);
+
 export const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const SEMVER_REGEX =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
@@ -250,11 +258,21 @@ export interface RegistryIndex {
   items: RegistryIndexItem[];
 }
 
+export interface ValidatedPreviewAsset {
+  source: string;
+  relativeFromFiles: string;
+  absSourcePath: string;
+  url: string;
+  contentBuffer: Buffer;
+}
+
 export interface ValidatedComponentRecord {
   dirName: string;
   componentDir: string;
   manifest: ComponentManifestInput;
   demoWidget: string;
+  previewScreenshotUrl: string | null;
+  previewAsset: ValidatedPreviewAsset | null;
   filesWithChecksums: Array<
     PublishedFileEntry & {
       absSourcePath: string;
@@ -267,21 +285,25 @@ export interface ValidatedComponentRecord {
 export interface ValidationResult {
   valid: boolean;
   errors: string[];
+  warnings: string[];
   components: ValidatedComponentRecord[];
 }
 
 export interface RegistryBuildOptions {
   rootDir?: string;
+  outDir?: string;
   dryRun?: boolean;
 }
 
 export interface RegistryArtifactPlan {
-  jsonFiles: Map<string, string>;
-  binaryFiles: Map<string, Buffer>;
-  textFiles: Map<string, string>;
-  staleFiles: string[];
+  registryJsonFiles: Map<string, string>;
+  registryBinaryFiles: Map<string, Buffer>;
+  previewTextFiles: Map<string, string>;
+  previewBinaryFiles: Map<string, Buffer>;
+  stalePreviewFiles: string[];
   index: RegistryIndex;
   manifestsBySlug: Map<string, PublishedComponentManifest>;
+  warnings: string[];
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -348,7 +370,9 @@ function detectDemoWidgetClass(demoSource: string, requestedName?: string): stri
     );
     return explicitRegex.test(demoSource) ? requestedName : null;
   }
-  const match = demoSource.match(/class\s+([A-Z][A-Za-z0-9_]*)\s+extends\s+(?:StatefulWidget|StatelessWidget)/);
+  const match = demoSource.match(
+    /class\s+([A-Z][A-Za-z0-9_]*)\s+extends\s+(?:StatefulWidget|StatelessWidget)/
+  );
   return match ? match[1] : null;
 }
 
@@ -360,6 +384,7 @@ export function validateDownloadUrl(url: string): boolean {
 
 export function validateRegistry(rootDir = process.cwd()): ValidationResult {
   const errors: string[] = [];
+  const warnings: string[] = [];
   const componentsRoot = path.resolve(rootDir, 'registry/components');
   const validatedComponents: ValidatedComponentRecord[] = [];
 
@@ -367,6 +392,7 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
     return {
       valid: false,
       errors: [`Missing registry components directory: ${componentsRoot}`],
+      warnings,
       components: [],
     };
   }
@@ -380,6 +406,7 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
     return {
       valid: false,
       errors: ['Registry must contain at least one component directory under registry/components/.'],
+      warnings,
       components: [],
     };
   }
@@ -588,7 +615,9 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
         const installable = fileEntry.installable;
 
         if (typeof installable !== 'boolean') {
-          componentErrors.push(`${prefix} File "${source || target}" must specify boolean "installable".`);
+          componentErrors.push(
+            `${prefix} File "${source || target}" must specify boolean "installable".`
+          );
         }
 
         if (!ALLOWED_FILE_TYPES.includes(fileType as RegistryFileType)) {
@@ -699,12 +728,20 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
           }
         }
         for (const fontFamily of fonts) {
-          if (!isPlainObject(fontFamily) || typeof fontFamily.family !== 'string' || !Array.isArray(fontFamily.fonts)) {
+          if (
+            !isPlainObject(fontFamily) ||
+            typeof fontFamily.family !== 'string' ||
+            !Array.isArray(fontFamily.fonts)
+          ) {
             componentErrors.push(`${prefix} Invalid pubspec font family entry.`);
             continue;
           }
           for (const fontItem of fontFamily.fonts) {
-            if (!isPlainObject(fontItem) || typeof fontItem.asset !== 'string' || !declaredTargets.has(fontItem.asset)) {
+            if (
+              !isPlainObject(fontItem) ||
+              typeof fontItem.asset !== 'string' ||
+              !declaredTargets.has(fontItem.asset)
+            ) {
               componentErrors.push(
                 `${prefix} Declared pubspec font asset "${String(
                   isPlainObject(fontItem) ? fontItem.asset : fontItem
@@ -717,6 +754,9 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
     }
 
     let demoWidget = '';
+    let previewScreenshotUrl: string | null = null;
+    let previewAsset: ValidatedPreviewAsset | null = null;
+
     if (!isPlainObject(rawManifest.preview)) {
       componentErrors.push(`${prefix} "preview" metadata block is required.`);
     } else {
@@ -763,12 +803,56 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
 
       const screenshot = rawManifest.preview.screenshot;
       if (screenshot !== undefined && screenshot !== null) {
-        if (typeof screenshot !== 'string' || screenshot.includes('..')) {
-          componentErrors.push(`${prefix} Invalid preview.screenshot "${String(screenshot)}".`);
+        if (typeof screenshot !== 'string' || screenshot.trim().length === 0) {
+          componentErrors.push(`${prefix} preview.screenshot must be a non-empty string or null.`);
         } else if (screenshot.startsWith('/')) {
-          const publicImg = path.resolve(rootDir, 'public', screenshot.slice(1));
-          if (!fs.existsSync(publicImg)) {
-            componentErrors.push(`${prefix} Missing preview screenshot file "${publicImg}".`);
+          if (screenshot.includes('..') || screenshot.includes('\\') || screenshot.includes('\0')) {
+            componentErrors.push(`${prefix} Invalid preview.screenshot "${screenshot}".`);
+          } else {
+            // Deprecated root-relative screenshot convention preserved for backward compatibility
+            // without requiring a website-specific public/ folder during registry builds.
+            warnings.push(
+              `${prefix} [deprecated] Root-relative preview.screenshot "${screenshot}" assumes external web hosting; store component screenshots under files/ (e.g. "files/preview.png").`
+            );
+            previewScreenshotUrl = screenshot;
+          }
+        } else if (isUnsafeRelativePath(screenshot) || !screenshot.startsWith('files/')) {
+          componentErrors.push(
+            `${prefix} Unsafe or invalid preview.screenshot "${screenshot}". Component screenshots must live cleanly under files/.`
+          );
+        } else {
+          const ext = path.posix.extname(normalizePosix(screenshot)).toLowerCase();
+          if (BLOCKED_EXTENSIONS.has(ext) || !ALLOWED_PREVIEW_IMAGE_EXTENSIONS.has(ext)) {
+            componentErrors.push(
+              `${prefix} Unsupported preview.screenshot extension "${ext}". Allowed: .png, .jpg, .jpeg, .webp, .svg.`
+            );
+          } else {
+            const absScreenshotPath = resolveContainedPath(componentDir, screenshot);
+            if (!absScreenshotPath || !fs.existsSync(absScreenshotPath)) {
+              componentErrors.push(`${prefix} Missing preview.screenshot file "${screenshot}".`);
+            } else {
+              const stat = fs.lstatSync(absScreenshotPath);
+              if (!stat.isFile() || stat.isSymbolicLink()) {
+                componentErrors.push(`${prefix} preview.screenshot "${screenshot}" must be a regular file.`);
+              } else {
+                const relativeFromFiles = stripFilesPrefix(screenshot);
+                const generatedUrl = `/r/files/${slug}/${version}/${relativeFromFiles}`;
+                if (!validateDownloadUrl(generatedUrl)) {
+                  componentErrors.push(
+                    `${prefix} Generated invalid preview screenshot URL "${generatedUrl}".`
+                  );
+                } else {
+                  previewScreenshotUrl = generatedUrl;
+                  previewAsset = {
+                    source: screenshot,
+                    relativeFromFiles,
+                    absSourcePath: absScreenshotPath,
+                    url: generatedUrl,
+                    contentBuffer: fs.readFileSync(absScreenshotPath),
+                  };
+                }
+              }
+            }
           }
         }
       }
@@ -784,6 +868,8 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
       componentDir,
       manifest: rawManifest as unknown as ComponentManifestInput,
       demoWidget,
+      previewScreenshotUrl,
+      previewAsset,
       filesWithChecksums: validatedFiles,
     });
   }
@@ -791,26 +877,28 @@ export function validateRegistry(rootDir = process.cwd()): ValidationResult {
   return {
     valid: errors.length === 0,
     errors,
+    warnings,
     components: validatedComponents,
   };
 }
 
 function collectPublishedVersions(
-  publicSlugDir: string,
+  generatedSlugDir: string,
+  slug: string,
   currentVersion: string,
   currentPublishedAt?: string
 ): { versions: VersionReference[]; highestPriorVersion: string | null } {
   const map = new Map<string, VersionReference>();
 
-  if (fs.existsSync(publicSlugDir)) {
-    const entries = fs.readdirSync(publicSlugDir, { withFileTypes: true });
+  if (fs.existsSync(generatedSlugDir)) {
+    const entries = fs.readdirSync(generatedSlugDir, { withFileTypes: true });
     for (const entry of entries) {
       if (!entry.isFile() || !entry.name.endsWith('.json')) continue;
       const ver = entry.name.slice(0, -'.json'.length);
       if (!SEMVER_REGEX.test(ver)) continue;
       let publishedAt: string | undefined;
       try {
-        const parsed = JSON.parse(fs.readFileSync(path.join(publicSlugDir, entry.name), 'utf8')) as {
+        const parsed = JSON.parse(fs.readFileSync(path.join(generatedSlugDir, entry.name), 'utf8')) as {
           publishedAt?: string;
         };
         publishedAt = parsed.publishedAt;
@@ -819,13 +907,12 @@ function collectPublishedVersions(
       }
       map.set(ver, {
         version: ver,
-        manifestUrl: `/r/components/${path.basename(publicSlugDir)}/${ver}.json`,
+        manifestUrl: `/r/components/${slug}/${ver}.json`,
         ...(publishedAt ? { publishedAt } : {}),
       });
     }
   }
 
-  const slug = path.basename(publicSlugDir);
   const priorVersions = [...map.keys()].sort((a, b) => compareSemver(b, a));
   const highestPriorVersion = priorVersions[0] ?? null;
 
@@ -842,12 +929,174 @@ function collectPublishedVersions(
 function stripMutableIndexFieldsForImmutabilityCheck(manifest: PublishedComponentManifest): string {
   const clone = {
     ...manifest,
-    // latestVersion & versions track history across newer releases, while the
-    // snapshot of this specific version's metadata & file checksums is immutable.
     versions: undefined,
     latestVersion: undefined,
   };
   return JSON.stringify(clone);
+}
+
+function assertSafeOutputDirectory(rootDir: string, rawOutDir: string): string | null {
+  if (!rawOutDir || rawOutDir.includes('\0')) return null;
+  const resolvedRoot = path.resolve(rootDir);
+  const resolvedOut = path.resolve(resolvedRoot, rawOutDir);
+  const forbidden = new Set([
+    path.parse(resolvedOut).root,
+    resolvedRoot,
+    path.resolve(resolvedRoot, 'registry'),
+    path.resolve(resolvedRoot, 'registry/components'),
+    path.resolve(resolvedRoot, 'registry/schemas'),
+    path.resolve(resolvedRoot, 'registry/generated'),
+    path.resolve(resolvedRoot, 'src'),
+    path.resolve(resolvedRoot, 'scripts'),
+    path.resolve(resolvedRoot, 'flutter_preview'),
+    path.resolve(resolvedRoot, 'packages'),
+  ]);
+  if (forbidden.has(resolvedOut)) {
+    return null;
+  }
+  return resolvedOut;
+}
+
+function validateGeneratedBundle(bundleRoot: string): string[] {
+  const errors: string[] = [];
+  const indexPath = path.join(bundleRoot, 'registry.json');
+  if (!fs.existsSync(indexPath)) {
+    return [`Missing staged registry index at ${indexPath}`];
+  }
+
+  let indexData: RegistryIndex;
+  try {
+    indexData = JSON.parse(fs.readFileSync(indexPath, 'utf8')) as RegistryIndex;
+  } catch (err) {
+    return [`Corrupt staged registry.json: ${(err as Error).message}`];
+  }
+
+  for (const item of indexData.items) {
+    const latestRel = item.manifestUrl.replace(/^\/r\//, '');
+    const versionRel = item.versionManifestUrl.replace(/^\/r\//, '');
+    const latestPath = path.join(bundleRoot, latestRel);
+    const versionPath = path.join(bundleRoot, versionRel);
+
+    if (!fs.existsSync(latestPath) || !fs.existsSync(versionPath)) {
+      errors.push(`[${item.slug}] Missing generated manifest in bundle (${latestRel} / ${versionRel}).`);
+      continue;
+    }
+
+    const manifest = JSON.parse(fs.readFileSync(versionPath, 'utf8')) as PublishedComponentManifest;
+    for (const file of manifest.files) {
+      const fileRel = file.url.replace(/^\/r\//, '');
+      const filePath = path.join(bundleRoot, fileRel);
+      if (!fs.existsSync(filePath)) {
+        errors.push(`[${item.slug}] Missing generated file in bundle: ${fileRel}`);
+        continue;
+      }
+      const actualHash = sha256Hex(fs.readFileSync(filePath));
+      if (actualHash !== file.sha256) {
+        errors.push(`[${item.slug}] Checksum mismatch in generated bundle for ${fileRel}`);
+      }
+    }
+
+    if (manifest.preview.screenshot?.startsWith('/r/')) {
+      const shotRel = manifest.preview.screenshot.replace(/^\/r\//, '');
+      if (!fs.existsSync(path.join(bundleRoot, shotRel))) {
+        errors.push(`[${item.slug}] Missing generated preview screenshot in bundle: ${shotRel}`);
+      }
+    }
+  }
+
+  return errors;
+}
+
+function copyDirectoryRecursive(srcDir: string, destDir: string): void {
+  fs.mkdirSync(destDir, { recursive: true });
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const srcPath = path.join(srcDir, entry.name);
+    const destPath = path.join(destDir, entry.name);
+    if (entry.isDirectory()) {
+      copyDirectoryRecursive(srcPath, destPath);
+    } else if (entry.isFile()) {
+      const stat = fs.statSync(srcPath);
+      fs.copyFileSync(srcPath, destPath);
+      fs.utimesSync(destPath, stat.atime, stat.mtime);
+    }
+  }
+}
+
+function syncDirectorySafely(sourceDir: string, targetDir: string): void {
+  const parentDir = path.dirname(targetDir);
+  fs.mkdirSync(parentDir, { recursive: true });
+  const stageDir = fs.mkdtempSync(path.join(parentDir, '.tmp-registry-sync-'));
+  let backupDir: string | null = null;
+
+  try {
+    copyDirectoryRecursive(sourceDir, stageDir);
+
+    if (fs.existsSync(targetDir)) {
+      backupDir = fs.mkdtempSync(path.join(parentDir, '.tmp-registry-backup-'));
+      fs.rmSync(backupDir, { recursive: true, force: true });
+      fs.renameSync(targetDir, backupDir);
+    }
+
+    fs.renameSync(stageDir, targetDir);
+
+    if (backupDir && fs.existsSync(backupDir)) {
+      fs.rmSync(backupDir, { recursive: true, force: true });
+    }
+  } catch (err) {
+    if (backupDir && fs.existsSync(backupDir) && !fs.existsSync(targetDir)) {
+      fs.renameSync(backupDir, targetDir);
+    }
+    throw err;
+  } finally {
+    if (fs.existsSync(stageDir)) {
+      fs.rmSync(stageDir, { recursive: true, force: true });
+    }
+    if (backupDir && fs.existsSync(backupDir)) {
+      fs.rmSync(backupDir, { recursive: true, force: true });
+    }
+  }
+}
+
+function compareDirectoriesExact(expectedDir: string, actualDir: string): string[] {
+  const diffs: string[] = [];
+  if (!fs.existsSync(actualDir)) {
+    return [`Missing directory "${actualDir}".`];
+  }
+
+  const walk = (dir: string, root: string, out: Map<string, Buffer>) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(full, root, out);
+      } else if (entry.isFile()) {
+        out.set(normalizePosix(path.relative(root, full)), fs.readFileSync(full));
+      }
+    }
+  };
+
+  const expectedMap = new Map<string, Buffer>();
+  const actualMap = new Map<string, Buffer>();
+  walk(expectedDir, expectedDir, expectedMap);
+  walk(actualDir, actualDir, actualMap);
+
+  for (const [rel, expectedBuf] of expectedMap.entries()) {
+    const actualBuf = actualMap.get(rel);
+    if (!actualBuf) {
+      diffs.push(`Missing synced file "${rel}".`);
+      continue;
+    }
+    if (sha256Hex(actualBuf) !== sha256Hex(expectedBuf)) {
+      diffs.push(`Out-of-date synced file "${rel}".`);
+    }
+  }
+
+  for (const rel of actualMap.keys()) {
+    if (!expectedMap.has(rel)) {
+      diffs.push(`Unexpected extra file "${rel}" in output directory.`);
+    }
+  }
+
+  return diffs;
 }
 
 export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
@@ -861,9 +1110,10 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
   }
 
   const errors: string[] = [];
-  const jsonFiles = new Map<string, string>();
-  const binaryFiles = new Map<string, Buffer>();
-  const textFiles = new Map<string, string>();
+  const registryJsonFiles = new Map<string, string>();
+  const registryBinaryFiles = new Map<string, Buffer>();
+  const previewTextFiles = new Map<string, string>();
+  const previewBinaryFiles = new Map<string, Buffer>();
   const indexItems: RegistryIndexItem[] = [];
   const manifestsBySlug = new Map<string, PublishedComponentManifest>();
 
@@ -871,14 +1121,21 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
   const dartMapEntries: string[] = [];
 
   for (const [idx, component] of validation.components.entries()) {
-    const { manifest, demoWidget, filesWithChecksums } = component;
+    const {
+      manifest,
+      demoWidget,
+      previewScreenshotUrl,
+      previewAsset,
+      filesWithChecksums,
+    } = component;
     const slug = manifest.slug;
     const version = manifest.version;
     const snakeSlug = slugToSnakeCase(slug);
-    const publicSlugDir = path.resolve(rootDir, 'public/r/components', slug);
+    const generatedSlugDir = path.resolve(rootDir, 'registry/generated/components', slug);
 
     const { versions, highestPriorVersion } = collectPublishedVersions(
-      publicSlugDir,
+      generatedSlugDir,
+      slug,
       version,
       manifest.publishedAt
     );
@@ -891,7 +1148,9 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
     }
 
     const demoFile = filesWithChecksums.find((f) => f.source === manifest.preview.demoEntrypoint);
-    const demoRel = demoFile ? demoFile.relativeFromFiles : stripFilesPrefix(manifest.preview.demoEntrypoint);
+    const demoRel = demoFile
+      ? demoFile.relativeFromFiles
+      : stripFilesPrefix(manifest.preview.demoEntrypoint);
 
     const publishedFiles: PublishedFileEntry[] = filesWithChecksums.map((file) => ({
       source: file.source,
@@ -938,13 +1197,18 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
         demoEntrypoint: manifest.preview.demoEntrypoint,
         demoWidget,
         demoUrl: `/flutter-preview/index.html?component=${encodeURIComponent(manifest.preview.route)}`,
-        screenshot: manifest.preview.screenshot ?? null,
+        screenshot: previewScreenshotUrl,
         video: manifest.preview.video ?? null,
       },
     };
 
-    // Enforce version immutability if public/r/components/<slug>/<version>.json already exists.
-    const existingVersionManifestPath = path.resolve(rootDir, 'public/r/components', slug, `${version}.json`);
+    // Enforce version immutability against registry/generated/components/<slug>/<version>.json
+    const existingVersionManifestPath = path.resolve(
+      rootDir,
+      'registry/generated/components',
+      slug,
+      `${version}.json`
+    );
     if (fs.existsSync(existingVersionManifestPath)) {
       let existingManifest: PublishedComponentManifest;
       try {
@@ -970,7 +1234,7 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
       for (const file of filesWithChecksums) {
         const existingPublishedFilePath = path.resolve(
           rootDir,
-          'public/r/files',
+          'registry/generated/files',
           slug,
           version,
           file.relativeFromFiles
@@ -988,27 +1252,56 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
           );
         }
       }
+
+      if (previewAsset) {
+        const existingShotPath = path.resolve(
+          rootDir,
+          'registry/generated/files',
+          slug,
+          version,
+          previewAsset.relativeFromFiles
+        );
+        if (!fs.existsSync(existingShotPath)) {
+          errors.push(
+            `[${slug}@${version}] Missing published preview screenshot for immutable version: "${existingShotPath}".`
+          );
+        } else if (sha256Hex(fs.readFileSync(existingShotPath)) !== sha256Hex(previewAsset.contentBuffer)) {
+          errors.push(
+            `[${slug}@${version}] Immutability violation: preview screenshot "${previewAsset.source}" changed without bumping "version" in component.json.`
+          );
+        }
+      }
     }
 
     manifestsBySlug.set(slug, fullManifest);
 
-    // 1. Versioned manifest (only write if not already present cleanly)
-    const versionManifestDiskPath = `public/r/components/${slug}/${version}.json`;
-    if (!fs.existsSync(path.resolve(rootDir, versionManifestDiskPath))) {
-      jsonFiles.set(versionManifestDiskPath, `${JSON.stringify(fullManifest, null, 2)}\n`);
+    // Canonical registry/generated/ paths (relative to registry/generated/)
+    registryJsonFiles.set(
+      `components/${slug}/${version}.json`,
+      `${JSON.stringify(fullManifest, null, 2)}\n`
+    );
+    registryJsonFiles.set(
+      `components/${slug}.json`,
+      `${JSON.stringify(fullManifest, null, 2)}\n`
+    );
+
+    for (const file of filesWithChecksums) {
+      registryBinaryFiles.set(
+        `files/${slug}/${version}/${file.relativeFromFiles}`,
+        file.contentBuffer
+      );
+      previewBinaryFiles.set(
+        `flutter_preview/lib/generated/components/${snakeSlug}/${file.relativeFromFiles}`,
+        file.contentBuffer
+      );
     }
 
-    // 2. Latest component manifest alias
-    jsonFiles.set(`public/r/components/${slug}.json`, `${JSON.stringify(fullManifest, null, 2)}\n`);
-
-    // 3. Versioned raw files under public/r/files/ and Flutter preview generated components
-    for (const file of filesWithChecksums) {
-      const publicFileRel = `public/r/files/${slug}/${version}/${file.relativeFromFiles}`;
-      if (!fs.existsSync(path.resolve(rootDir, publicFileRel))) {
-        binaryFiles.set(publicFileRel, file.contentBuffer);
-      }
-      const previewComponentRel = `flutter_preview/lib/generated/components/${snakeSlug}/${file.relativeFromFiles}`;
-      binaryFiles.set(previewComponentRel, file.contentBuffer);
+    // Copy component-local preview screenshot ONLY into generated registry distribution (never into widget install files or flutter_preview sources unless declared in files[])
+    if (previewAsset) {
+      registryBinaryFiles.set(
+        `files/${slug}/${version}/${previewAsset.relativeFromFiles}`,
+        previewAsset.contentBuffer
+      );
     }
 
     indexItems.push({
@@ -1052,8 +1345,7 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
     items: indexItems,
   };
 
-  jsonFiles.set('registry/generated/registry.json', `${JSON.stringify(index, null, 2)}\n`);
-  jsonFiles.set('public/r/registry.json', `${JSON.stringify(index, null, 2)}\n`);
+  registryJsonFiles.set('registry.json', `${JSON.stringify(index, null, 2)}\n`);
 
   const dartRegistry = [
     '// GENERATED CODE - DO NOT MODIFY BY HAND',
@@ -1071,12 +1363,10 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
     '',
   ].join('\n');
 
-  textFiles.set('flutter_preview/lib/generated/demo_registry.dart', dartRegistry);
+  previewTextFiles.set('flutter_preview/lib/generated/demo_registry.dart', dartRegistry);
 
-  const staleFiles: string[] = [];
-  const expectedPreviewFiles = new Set(
-    [...binaryFiles.keys()].filter((p) => p.startsWith('flutter_preview/lib/generated/components/'))
-  );
+  const stalePreviewFiles: string[] = [];
+  const expectedPreviewFiles = new Set(previewBinaryFiles.keys());
   const previewComponentsRoot = path.resolve(rootDir, 'flutter_preview/lib/generated/components');
   if (fs.existsSync(previewComponentsRoot)) {
     const walk = (dir: string) => {
@@ -1087,7 +1377,7 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
         } else {
           const rel = normalizePosix(path.relative(rootDir, full));
           if (!expectedPreviewFiles.has(rel)) {
-            staleFiles.push(rel);
+            stalePreviewFiles.push(rel);
           }
         }
       }
@@ -1097,12 +1387,14 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
 
   return {
     plan: {
-      jsonFiles,
-      binaryFiles,
-      textFiles,
-      staleFiles,
+      registryJsonFiles,
+      registryBinaryFiles,
+      previewTextFiles,
+      previewBinaryFiles,
+      stalePreviewFiles,
       index,
       manifestsBySlug,
+      warnings: validation.warnings,
     },
     errors: [],
   };
@@ -1111,42 +1403,124 @@ export function buildRegistryPlan(options: RegistryBuildOptions = {}): {
 export function buildRegistry(options: RegistryBuildOptions = {}): {
   ok: boolean;
   errors: string[];
+  warnings: string[];
   index?: RegistryIndex;
+  outDir: string;
+  generatedDir: string;
   writtenFiles: string[];
 } {
   const rootDir = path.resolve(options.rootDir ?? process.cwd());
+  const generatedDir = path.resolve(rootDir, 'registry/generated');
+  const requestedOut = options.outDir ?? 'public/r';
+  const resolvedOutDir = assertSafeOutputDirectory(rootDir, requestedOut);
+
+  if (!resolvedOutDir) {
+    return {
+      ok: false,
+      errors: [`Unsafe or protected --out directory "${requestedOut}".`],
+      warnings: [],
+      outDir: requestedOut,
+      generatedDir,
+      writtenFiles: [],
+    };
+  }
+
   const { plan, errors } = buildRegistryPlan({ rootDir });
   if (!plan || errors.length > 0) {
-    return { ok: false, errors, writtenFiles: [] };
+    return {
+      ok: false,
+      errors,
+      warnings: [],
+      outDir: resolvedOutDir,
+      generatedDir,
+      writtenFiles: [],
+    };
   }
 
   const writtenFiles: string[] = [];
   if (options.dryRun) {
-    return { ok: true, errors: [], index: plan.index, writtenFiles };
+    return {
+      ok: true,
+      errors: [],
+      warnings: plan.warnings,
+      index: plan.index,
+      outDir: resolvedOutDir,
+      generatedDir,
+      writtenFiles,
+    };
   }
 
-  for (const [relPath, content] of plan.jsonFiles.entries()) {
+  // Stage full self-contained registry/generated/ tree safely in a sibling temp dir first
+  fs.mkdirSync(path.dirname(generatedDir), { recursive: true });
+  const stageGeneratedDir = fs.mkdtempSync(
+    path.join(path.dirname(generatedDir), '.tmp-registry-stage-')
+  );
+
+  try {
+    // Carry forward any historical immutable version snapshots & files from existing registry/generated/
+    if (fs.existsSync(generatedDir)) {
+      copyDirectoryRecursive(generatedDir, stageGeneratedDir);
+    }
+
+    for (const [relPath, content] of plan.registryJsonFiles.entries()) {
+      const target = path.join(stageGeneratedDir, relPath);
+      const isVersionSnapshot = /^components\/[^/]+\/[^/]+\.json$/.test(relPath);
+      if (isVersionSnapshot && fs.existsSync(target)) {
+        // Already validated as identical/immutable in buildRegistryPlan; never overwrite.
+        continue;
+      }
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, content, 'utf8');
+      writtenFiles.push(`registry/generated/${relPath}`);
+    }
+
+    for (const [relPath, buf] of plan.registryBinaryFiles.entries()) {
+      const target = path.join(stageGeneratedDir, relPath);
+      if (fs.existsSync(target) && sha256Hex(fs.readFileSync(target)) === sha256Hex(buf)) {
+        continue;
+      }
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, buf);
+      writtenFiles.push(`registry/generated/${relPath}`);
+    }
+
+    // Validate complete staged bundle before replacing generatedDir or syncing to outDir
+    const stageValidationErrors = validateGeneratedBundle(stageGeneratedDir);
+    if (stageValidationErrors.length > 0) {
+      return {
+        ok: false,
+        errors: stageValidationErrors,
+        warnings: plan.warnings,
+        outDir: resolvedOutDir,
+        generatedDir,
+        writtenFiles: [],
+      };
+    }
+
+    syncDirectorySafely(stageGeneratedDir, generatedDir);
+    syncDirectorySafely(generatedDir, resolvedOutDir);
+  } finally {
+    if (fs.existsSync(stageGeneratedDir)) {
+      fs.rmSync(stageGeneratedDir, { recursive: true, force: true });
+    }
+  }
+
+  // Write Flutter Web preview generated files
+  for (const [relPath, content] of plan.previewTextFiles.entries()) {
     const absPath = path.resolve(rootDir, relPath);
     fs.mkdirSync(path.dirname(absPath), { recursive: true });
     fs.writeFileSync(absPath, content, 'utf8');
     writtenFiles.push(relPath);
   }
 
-  for (const [relPath, content] of plan.textFiles.entries()) {
-    const absPath = path.resolve(rootDir, relPath);
-    fs.mkdirSync(path.dirname(absPath), { recursive: true });
-    fs.writeFileSync(absPath, content, 'utf8');
-    writtenFiles.push(relPath);
-  }
-
-  for (const [relPath, buf] of plan.binaryFiles.entries()) {
+  for (const [relPath, buf] of plan.previewBinaryFiles.entries()) {
     const absPath = path.resolve(rootDir, relPath);
     fs.mkdirSync(path.dirname(absPath), { recursive: true });
     fs.writeFileSync(absPath, buf);
     writtenFiles.push(relPath);
   }
 
-  for (const staleRel of plan.staleFiles) {
+  for (const staleRel of plan.stalePreviewFiles) {
     const absPath = path.resolve(rootDir, staleRel);
     if (fs.existsSync(absPath)) {
       fs.unlinkSync(absPath);
@@ -1156,66 +1530,91 @@ export function buildRegistry(options: RegistryBuildOptions = {}): {
   return {
     ok: true,
     errors: [],
+    warnings: plan.warnings,
     index: plan.index,
+    outDir: resolvedOutDir,
+    generatedDir,
     writtenFiles,
   };
 }
 
-export function checkRegistry(rootDir = process.cwd()): {
+export function checkRegistry(
+  rootDir = process.cwd(),
+  options: { outDir?: string } = {}
+): {
   ok: boolean;
   errors: string[];
+  warnings: string[];
 } {
   const resolvedRoot = path.resolve(rootDir);
   const { plan, errors } = buildRegistryPlan({ rootDir: resolvedRoot });
   if (!plan || errors.length > 0) {
-    return { ok: false, errors };
+    return { ok: false, errors, warnings: [] };
   }
 
   const checkErrors: string[] = [];
+  const generatedDir = path.resolve(resolvedRoot, 'registry/generated');
+  const outDir = path.resolve(resolvedRoot, options.outDir ?? 'public/r');
 
-  for (const [relPath, expectedContent] of plan.jsonFiles.entries()) {
-    const absPath = path.resolve(resolvedRoot, relPath);
-    if (!fs.existsSync(absPath)) {
-      checkErrors.push(`Missing generated artifact "${relPath}". Run npm run build:registry.`);
-      continue;
+  if (!fs.existsSync(generatedDir)) {
+    checkErrors.push('Missing generated registry directory "registry/generated". Run npm run build:registry.');
+  } else {
+    for (const [relPath, expectedContent] of plan.registryJsonFiles.entries()) {
+      const absPath = path.join(generatedDir, relPath);
+      if (!fs.existsSync(absPath)) {
+        checkErrors.push(`Missing generated artifact "registry/generated/${relPath}". Run npm run build:registry.`);
+        continue;
+      }
+      if (fs.readFileSync(absPath, 'utf8') !== expectedContent) {
+        checkErrors.push(`Out-of-date generated artifact "registry/generated/${relPath}". Run npm run build:registry.`);
+      }
     }
-    const actual = fs.readFileSync(absPath, 'utf8');
-    if (actual !== expectedContent) {
-      checkErrors.push(`Out-of-date generated artifact "${relPath}". Run npm run build:registry.`);
+
+    for (const [relPath, expectedBuf] of plan.registryBinaryFiles.entries()) {
+      const absPath = path.join(generatedDir, relPath);
+      if (!fs.existsSync(absPath)) {
+        checkErrors.push(`Missing generated file "registry/generated/${relPath}". Run npm run build:registry.`);
+        continue;
+      }
+      if (sha256Hex(fs.readFileSync(absPath)) !== sha256Hex(expectedBuf)) {
+        checkErrors.push(`Out-of-date generated file "registry/generated/${relPath}". Run npm run build:registry.`);
+      }
+    }
+
+    for (const diff of compareDirectoriesExact(generatedDir, outDir)) {
+      checkErrors.push(`[sync ${path.relative(resolvedRoot, outDir) || outDir}] ${diff}`);
     }
   }
 
-  for (const [relPath, expectedText] of plan.textFiles.entries()) {
+  for (const [relPath, expectedText] of plan.previewTextFiles.entries()) {
     const absPath = path.resolve(resolvedRoot, relPath);
     if (!fs.existsSync(absPath)) {
-      checkErrors.push(`Missing generated file "${relPath}". Run npm run build:registry.`);
+      checkErrors.push(`Missing generated preview file "${relPath}". Run npm run build:registry.`);
       continue;
     }
-    const actual = fs.readFileSync(absPath, 'utf8');
-    if (actual !== expectedText) {
-      checkErrors.push(`Out-of-date generated file "${relPath}". Run npm run build:registry.`);
+    if (fs.readFileSync(absPath, 'utf8') !== expectedText) {
+      checkErrors.push(`Out-of-date generated preview file "${relPath}". Run npm run build:registry.`);
     }
   }
 
-  for (const [relPath, expectedBuf] of plan.binaryFiles.entries()) {
+  for (const [relPath, expectedBuf] of plan.previewBinaryFiles.entries()) {
     const absPath = path.resolve(resolvedRoot, relPath);
     if (!fs.existsSync(absPath)) {
-      checkErrors.push(`Missing generated file "${relPath}". Run npm run build:registry.`);
+      checkErrors.push(`Missing generated preview file "${relPath}". Run npm run build:registry.`);
       continue;
     }
-    const actualHash = sha256Hex(fs.readFileSync(absPath));
-    const expectedHash = sha256Hex(expectedBuf);
-    if (actualHash !== expectedHash) {
-      checkErrors.push(`Out-of-date generated file "${relPath}". Run npm run build:registry.`);
+    if (sha256Hex(fs.readFileSync(absPath)) !== sha256Hex(expectedBuf)) {
+      checkErrors.push(`Out-of-date generated preview file "${relPath}". Run npm run build:registry.`);
     }
   }
 
-  for (const staleRel of plan.staleFiles) {
-    checkErrors.push(`Stale generated file "${staleRel}". Run npm run build:registry.`);
+  for (const staleRel of plan.stalePreviewFiles) {
+    checkErrors.push(`Stale generated preview file "${staleRel}". Run npm run build:registry.`);
   }
 
   return {
     ok: checkErrors.length === 0,
     errors: checkErrors,
+    warnings: plan.warnings,
   };
 }

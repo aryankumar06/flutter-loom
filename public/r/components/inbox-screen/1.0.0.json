@@ -80,7 +80,7 @@
     "demoEntrypoint": "files/demo.dart",
     "demoWidget": "InboxScreenDemo",
     "demoUrl": "/flutter-preview/index.html?component=inbox-screen",
-    "screenshot": "/previews/inbox-screen.png",
+    "screenshot": "/r/files/inbox-screen/1.0.0/preview.png",
     "video": null
   }
 }

@@ -17,28 +17,27 @@ const REGISTRY_TREE_SNIPPET = `registry/
       files/
         component.dart
         demo.dart
+        preview.png
         assets/
         shaders/
   schemas/
     component.schema.json
   generated/
     registry.json
-scripts/
-  build-registry.ts
-  validate-registry.ts
-  check-registry.ts
-public/
-  r/
-    registry.json
     components/
       inbox-screen.json
       inbox-screen/1.0.0.json
     files/
-      inbox-screen/1.0.0/component.dart
-flutter_preview/
-  lib/generated/
-    demo_registry.dart
-    components/inbox_screen/`;
+      inbox-screen/1.0.0/
+        component.dart
+        demo.dart
+        preview.png
+scripts/
+  build-registry.ts
+  validate-registry.ts
+  check-registry.ts
+public/r/                  # synced default website output (--out)
+flutter_preview/lib/generated/`;
 
 const MANIFEST_SNIPPET = `{
   "$schema": "../../schemas/component.schema.json",
@@ -84,7 +83,7 @@ const MANIFEST_SNIPPET = `{
     "route": "inbox-screen",
     "demoEntrypoint": "files/demo.dart",
     "demoWidget": "InboxScreenDemo",
-    "screenshot": "/previews/inbox-screen.png",
+    "screenshot": "files/preview.png",
     "video": null
   }
 }`;
@@ -92,8 +91,9 @@ const MANIFEST_SNIPPET = `{
 const VALIDATION_COMMANDS_SNIPPET = `# Validate every component.json, source file, destination path, and pubspec rule
 npm run validate:registry
 
-# Build public/r/** manifests, SHA-256 checksums, and Flutter preview registrations
+# Build registry into registry/generated/ and sync to default public/r/ (or custom --out)
 npm run build:registry
+npm run build:registry -- --out registry-output
 
 # Verify manifests + confirm generated artifacts match canonical sources cleanly
 npm run check:registry

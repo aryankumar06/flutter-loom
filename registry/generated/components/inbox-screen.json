@@ -1,0 +1,86 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "schemaVersion": "1.0.0",
+  "name": "Inbox Screen",
+  "slug": "inbox-screen",
+  "version": "1.0.0",
+  "latestVersion": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "manifestUrl": "/r/components/inbox-screen/1.0.0.json",
+      "publishedAt": "2026-12-04"
+    }
+  ],
+  "manifestUrl": "/r/components/inbox-screen.json",
+  "versionManifestUrl": "/r/components/inbox-screen/1.0.0.json",
+  "summary": "Reusable obsidian & gradient Messages screen with connected-people strip, search, All/Unread/Requests pills, and staggered conversation rows.",
+  "description": "A standalone, zero-dependency Inbox UI screen featuring a rounded 4-color gradient hero header with live search, dashed-circle compose strip, All/Unread/Requests filter tabs, incoming & outgoing connection request controls, pull-to-refresh, and spring-scale conversation rows.",
+  "author": {
+    "name": "Aryan Kumar",
+    "github": "aryankumar06"
+  },
+  "license": "MIT",
+  "categories": [
+    "screens"
+  ],
+  "subcategory": "Inbox UI",
+  "tags": [
+    "inbox",
+    "inbox-ui",
+    "screens",
+    "messaging",
+    "chat-list",
+    "requests",
+    "customscrollview"
+  ],
+  "requirements": {
+    "flutter": ">=3.27.0",
+    "dart": ">=3.6.0"
+  },
+  "platforms": [
+    "android",
+    "ios",
+    "web",
+    "macos",
+    "windows",
+    "linux"
+  ],
+  "dependencies": {},
+  "files": [
+    {
+      "source": "files/component.dart",
+      "target": "lib/screens/inbox_screen/component.dart",
+      "type": "dart",
+      "installable": true,
+      "url": "/r/files/inbox-screen/1.0.0/component.dart",
+      "sha256": "aee81d248273f793b3a447bebd183928f7869cdd5daeeef2712fbc0976589cb4",
+      "sizeBytes": 57740
+    },
+    {
+      "source": "files/demo.dart",
+      "target": "lib/screens/inbox_screen/demo.dart",
+      "type": "dart",
+      "installable": false,
+      "url": "/r/files/inbox-screen/1.0.0/demo.dart",
+      "sha256": "e91451c94065d53d6062954b22677b5cc9ceb01ea560d41269677fde82a23288",
+      "sizeBytes": 7726
+    }
+  ],
+  "pubspec": {
+    "assets": [],
+    "shaders": [],
+    "fonts": []
+  },
+  "installNotes": "Copy component.dart into lib/screens/inbox_screen/ and pass InboxConversation, InboxRequestItem, and InboxContact lists with callbacks. No Firebase, Riverpod, router, or external pub.dev packages are required.",
+  "publishedAt": "2026-12-04",
+  "featured": true,
+  "preview": {
+    "route": "inbox-screen",
+    "demoEntrypoint": "files/demo.dart",
+    "demoWidget": "InboxScreenDemo",
+    "demoUrl": "/flutter-preview/index.html?component=inbox-screen",
+    "screenshot": "/r/files/inbox-screen/1.0.0/preview.png",
+    "video": null
+  }
+}

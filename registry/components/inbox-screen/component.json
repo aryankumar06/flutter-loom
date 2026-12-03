@@ -54,7 +54,7 @@
     "route": "inbox-screen",
     "demoEntrypoint": "files/demo.dart",
     "demoWidget": "InboxScreenDemo",
-    "screenshot": "/previews/inbox-screen.png",
+    "screenshot": "files/preview.png",
     "video": null
   }
 }

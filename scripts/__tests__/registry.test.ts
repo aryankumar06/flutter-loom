@@ -246,12 +246,19 @@ describe('Flutter Loom Component Registry', () => {
     const buildRes = buildRegistry({ rootDir: root });
     assert.equal(buildRes.ok, true, buildRes.errors.join('; '));
 
+    const generatedIndexPath = path.join(root, 'registry/generated/registry.json');
+    const generatedVersionManifestPath = path.join(
+      root,
+      'registry/generated/components/hash-card/1.0.0.json'
+    );
     const indexPath = path.join(root, 'public/r/registry.json');
     const latestManifestPath = path.join(root, 'public/r/components/hash-card.json');
     const versionManifestPath = path.join(root, 'public/r/components/hash-card/1.0.0.json');
     const rawFilePath = path.join(root, 'public/r/files/hash-card/1.0.0/component.dart');
     const dartRegistryPath = path.join(root, 'flutter_preview/lib/generated/demo_registry.dart');
 
+    assert.equal(fs.existsSync(generatedIndexPath), true);
+    assert.equal(fs.existsSync(generatedVersionManifestPath), true);
     assert.equal(fs.existsSync(indexPath), true);
     assert.equal(fs.existsSync(latestManifestPath), true);
     assert.equal(fs.existsSync(versionManifestPath), true);
@@ -285,7 +292,7 @@ describe('Flutter Loom Component Registry', () => {
     assert.equal(firstBuild.ok, true);
 
     // Identical rebuild at 1.0.0 succeeds without rewriting immutable version manifest.
-    const v1Path = path.join(root, 'public/r/components/ver-card/1.0.0.json');
+    const v1Path = path.join(root, 'registry/generated/components/ver-card/1.0.0.json');
     const originalV1Stat = fs.statSync(v1Path).mtimeMs;
     const secondBuild = buildRegistry({ rootDir: root });
     assert.equal(secondBuild.ok, true);
@@ -314,15 +321,76 @@ describe('Flutter Loom Component Registry', () => {
     const bumpBuild = buildRegistry({ rootDir: root });
     assert.equal(bumpBuild.ok, true, bumpBuild.errors.join('; '));
     assert.equal(fs.existsSync(v1Path), true);
+    assert.equal(
+      fs.existsSync(path.join(root, 'registry/generated/components/ver-card/1.1.0.json')),
+      true
+    );
     assert.equal(fs.existsSync(path.join(root, 'public/r/components/ver-card/1.1.0.json')), true);
 
     const latestManifest = JSON.parse(
-      fs.readFileSync(path.join(root, 'public/r/components/ver-card.json'), 'utf8')
+      fs.readFileSync(path.join(root, 'registry/generated/components/ver-card.json'), 'utf8')
     ) as { latestVersion: string; versions: Array<{ version: string }> };
     assert.equal(latestManifest.latestVersion, '1.1.0');
     assert.deepEqual(
       latestManifest.versions.map((v) => v.version),
       ['1.1.0', '1.0.0']
     );
+  });
+
+  it('publishes component-local preview.png cleanly, supports custom --out, and warns on deprecated root-relative paths', () => {
+    const root = createTempWorkspace();
+    writeComponentFixture(
+      root,
+      'local-shot',
+      {
+        preview: {
+          route: 'local-shot',
+          demoEntrypoint: 'files/demo.dart',
+          screenshot: 'files/preview.png',
+          video: null,
+        },
+      },
+      {
+        extraFiles: [{ relPath: 'files/preview.png', content: 'png-bytes-placeholder' }],
+      }
+    );
+
+    const siblingSentinel = path.join(root, 'keep-me.txt');
+    fs.writeFileSync(siblingSentinel, 'untouched', 'utf8');
+
+    const res = buildRegistry({ rootDir: root, outDir: 'registry-output' });
+    assert.equal(res.ok, true, res.errors.join('; '));
+    assert.equal(fs.existsSync(siblingSentinel), true);
+
+    const generatedShot = path.join(root, 'registry/generated/files/local-shot/1.0.0/preview.png');
+    const customOutShot = path.join(root, 'registry-output/files/local-shot/1.0.0/preview.png');
+    assert.equal(fs.existsSync(generatedShot), true);
+    assert.equal(fs.existsSync(customOutShot), true);
+
+    const publishedManifest = JSON.parse(
+      fs.readFileSync(path.join(root, 'registry-output/components/local-shot.json'), 'utf8')
+    ) as { preview: { screenshot: string }; files: Array<{ source: string }> };
+    assert.equal(publishedManifest.preview.screenshot, '/r/files/local-shot/1.0.0/preview.png');
+    assert.equal(
+      publishedManifest.files.some((f) => f.source === 'files/preview.png'),
+      false
+    );
+
+    // Unsafe --out root directory should be rejected without deleting files
+    const badOut = buildRegistry({ rootDir: root, outDir: '.' });
+    assert.equal(badOut.ok, false);
+
+    // Deprecated root-relative screenshot still validates cleanly with warning without requiring public/
+    writeComponentFixture(root, 'legacy-shot', {
+      preview: {
+        route: 'legacy-shot',
+        demoEntrypoint: 'files/demo.dart',
+        screenshot: '/previews/legacy.png',
+        video: null,
+      },
+    });
+    const legacyValidation = validateRegistry(root);
+    assert.equal(legacyValidation.valid, true, legacyValidation.errors.join('; '));
+    assert.ok(legacyValidation.warnings.some((w) => w.includes('[deprecated]')));
   });
 });
