@@ -1,15 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@500;700;800&display=swap');
-
-@font-face {
-  font-family: 'Ritteru';
-  src:
-    local('Ritteru'),
-    url('/fonts/ritteru.woff2') format('woff2'),
-    url('/fonts/ritteru.ttf') format('truetype');
-  font-weight: 400 800;
-  font-style: normal;
-  font-display: swap;
-}
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Outfit:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -99,6 +88,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
   position: absolute;
   top: 0;
   left: 0;
@@ -115,18 +105,29 @@
 
 .wordmark {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
+  gap: 8px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.wordmark-by {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(247, 243, 255, 0.64);
 }
 
 .topnav {
   display: flex;
-  gap: 34px;
+  align-items: center;
+  gap: 26px;
   color: rgba(247, 243, 255, 0.72);
 }
 
 .topnav a {
+  white-space: nowrap;
   transition: color 0.25s ease;
 }
 
@@ -143,7 +144,7 @@
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 }
 
 .star-beam {
@@ -255,14 +256,7 @@
   text-align: center;
   position: relative;
   z-index: 1;
-}
-
-.hero-kicker {
-  margin: 0;
-  color: rgba(247, 243, 255, 0.72);
-  text-transform: uppercase;
-  font: 500 10.5px/1 var(--mono);
-  letter-spacing: 0.16em;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
 }
 
 h1,
@@ -271,10 +265,10 @@ p {
 }
 
 .hero h1 {
-  margin: 24px 0 22px;
-  font-family: 'Ritteru', 'Syne', 'Plus Jakarta Sans', 'DM Sans', sans-serif;
-  font-size: clamp(40px, 5.4vw, 76px);
-  line-height: 1.04;
+  margin: 0 0 22px;
+  font-family: 'Outfit', 'DM Sans', sans-serif;
+  font-size: clamp(44px, 5.8vw, 82px);
+  line-height: 1.03;
   letter-spacing: -0.03em;
   font-weight: 700;
   color: #ffffff;
@@ -282,7 +276,7 @@ p {
 
 .headline-emphasis {
   display: block;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.025em;
   color: rgba(247, 243, 255, 0.84);
 }
@@ -296,10 +290,110 @@ p {
   letter-spacing: -0.01em;
 }
 
-.hero-cta-wrap {
-  margin-top: 40px;
+/* Super-smooth GPU-composited swipe-to-action */
+.dive-wrap {
+  width: min(352px, 100%);
+  margin: 42px auto 0;
+}
+
+.swipe-track {
+  height: 52px;
+  padding: 5px;
+  position: relative;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(247, 243, 255, 0.36);
+  border-radius: 99px;
+  background: rgba(2, 0, 111, 0.34);
+  touch-action: none;
+  user-select: none;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.swipe-track:hover,
+.swipe-track.has-progress {
+  background: rgba(2, 0, 111, 0.5);
+  border-color: rgba(247, 243, 255, 0.6);
+}
+
+.swipe-track.is-complete {
+  border-color: rgba(247, 243, 255, 0.82);
+}
+
+.swipe-progress {
+  position: absolute;
+  inset: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.28), rgba(247, 243, 255, 0.22));
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.swipe-label {
+  width: 100%;
+  padding-left: 22px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: rgba(247, 243, 255, 0.94);
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.swipe-handle {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  color: #02006f;
+  border: 0;
+  border-radius: 50%;
+  background: #f7f3ff;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+  touch-action: none;
+}
+
+.swipe-handle:hover {
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(2, 0, 111, 0.3);
+}
+
+.swipe-handle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.swipe-track:not(.is-dragging) .swipe-handle,
+.swipe-track:not(.is-dragging) .swipe-progress {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.swipe-hint {
+  margin-top: 13px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: rgba(247, 243, 255, 0.86);
+  font: 10px/1 var(--mono);
+  letter-spacing: 0.05em;
+}
+
+.hero-is-diving .hero-content {
+  transform: translate3d(0, -14px, 0);
+  opacity: 0.85;
 }
 
 /* Light mode */
@@ -310,6 +404,10 @@ p {
 
 .site-shell.light-mode .topbar {
   color: #0d1726;
+}
+
+.site-shell.light-mode .wordmark-by {
+  color: rgba(13, 23, 38, 0.56);
 }
 
 .site-shell.light-mode .topnav {
@@ -355,10 +453,6 @@ p {
   background-image: linear-gradient(180deg, #e8f1fa 0%, #f3f7fc 48%, #fbfcfd 100%);
 }
 
-.site-shell.light-mode .hero-kicker {
-  color: #48617c;
-}
-
 .site-shell.light-mode h1 {
   color: #0d1726;
 }
@@ -371,13 +465,51 @@ p {
   color: #516274;
 }
 
+.site-shell.light-mode .swipe-track {
+  border-color: rgba(8, 61, 169, 0.24);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.site-shell.light-mode .swipe-track:hover,
+.site-shell.light-mode .swipe-track.has-progress {
+  border-color: rgba(8, 61, 169, 0.45);
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.site-shell.light-mode .swipe-progress {
+  background: linear-gradient(90deg, rgba(8, 61, 169, 0.14), rgba(99, 102, 241, 0.18));
+}
+
+.site-shell.light-mode .swipe-label {
+  color: #16335c;
+}
+
+.site-shell.light-mode .swipe-handle {
+  color: #fbfcfd;
+  background: #083da9;
+}
+
+.site-shell.light-mode .swipe-handle:hover {
+  background: #02006f;
+}
+
+.site-shell.light-mode .swipe-hint {
+  color: #60758c;
+}
+
+@media (max-width: 1024px) {
+  .topnav {
+    display: none;
+  }
+}
+
 @media (max-width: 800px) {
   .topbar {
     height: 70px;
     padding: 0 22px;
   }
 
-  .topnav {
+  .wordmark-by {
     display: none;
   }
 
@@ -398,7 +530,7 @@ p {
 
 @media (max-width: 430px) {
   .hero h1 {
-    font-size: clamp(34px, 8.8vw, 42px);
+    font-size: clamp(36px, 9.2vw, 44px);
   }
 
   .hero-copy {
@@ -406,7 +538,7 @@ p {
     font-size: 13.5px;
   }
 
-  .hero-cta-wrap {
+  .dive-wrap {
     margin-top: 32px;
   }
 }
