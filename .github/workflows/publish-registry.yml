@@ -51,7 +51,7 @@ jobs:
           (cd flutter_preview && dart format --output=none --set-exit-if-changed . && flutter analyze --fatal-infos && flutter test && flutter build web --release --base-href /flutter-preview/)
           (cd packages/flutter_loom_cli && dart format --output=none --set-exit-if-changed . && dart analyze --fatal-infos && dart test)
 
-      - name: Build static website bundle (also deployed via Vercel Git integration)
+      - name: Build static website bundle (also deployed via Cloudflare Pages Git integration)
         run: |
           npm run typecheck && npm run lint && npm run build
           test -f out/r/registry.json
@@ -62,7 +62,7 @@ jobs:
     if: ${{ vars.PUBLIC_REGISTRY_URL != '' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Verify live /r/registry.json and component artifacts after Vercel deploy
+      - name: Verify live /r/registry.json and component artifacts after Cloudflare Pages deploy
         env:
           PUBLIC_REGISTRY_URL: ${{ vars.PUBLIC_REGISTRY_URL }}
         run: |

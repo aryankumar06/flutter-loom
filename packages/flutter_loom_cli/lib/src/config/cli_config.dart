@@ -6,8 +6,8 @@ import 'package:path/path.dart' as p;
 /// Version of the `flutter_loom_cli` package.
 const String cliVersion = '0.1.0';
 
-/// Canonical default registry URL configured in `src/lib/config/site.ts`.
-const String defaultRegistryUrl = 'https://flutterloom.dev/r';
+/// Official production registry base URL.
+const String defaultRegistryUrl = 'https://flutterloom.in/r';
 
 /// Environment variable overriding the registry base URL.
 const String registryEnvVar = 'FLUTTER_LOOM_REGISTRY';
@@ -41,7 +41,7 @@ class CliConfig {
   /// 2. `FLUTTER_LOOM_REGISTRY` environment variable
   /// 3. Project `.flutter_loom.json` (`registryUrl`)
   /// 4. User `~/.flutter_loom/config.json` (`registryUrl`)
-  /// 5. Default `https://flutterloom.dev/r`
+  /// 5. Default `https://flutterloom.in/r`
   static CliConfig resolve({
     String? cliRegistry,
     Map<String, String>? environment,

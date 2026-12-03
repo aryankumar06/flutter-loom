@@ -9,6 +9,13 @@ export const metadata: Metadata = {
   title: 'Contribute',
   description:
     'Submit reusable Flutter components, screens, and shaders to Flutter Loom through GitHub Pull Requests.',
+  alternates: { canonical: '/contribute' },
+  openGraph: {
+    title: 'Contribute | Flutter Loom',
+    description:
+      'Submit reusable Flutter components, screens, and shaders to Flutter Loom through GitHub Pull Requests.',
+    url: '/contribute',
+  },
 };
 
 const METADATA_SCHEMA_SAMPLE = `{

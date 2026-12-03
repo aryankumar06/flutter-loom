@@ -32,7 +32,7 @@ The CLI resolves its registry base URL in the following precedence order:
 2. `FLUTTER_LOOM_REGISTRY` environment variable
 3. `.flutter_loom.json` in the current directory (`{"registryUrl": "https://..."}`)
 4. `~/.flutter_loom/config.json` (`{"registryUrl": "https://..."}`)
-5. Default (`https://flutterloom.dev/r`)
+5. Default (`https://flutterloom.in/r`)
 
 For local testing against the repository's Next.js or static server:
 

@@ -1,0 +1,35 @@
+name: Feature Request
+description: Suggest an improvement to Flutter Loom website, CLI, or registry tooling
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Target Surface
+      options:
+        - Dart CLI (flutter_loom_cli)
+        - Registry Schema & Tooling
+        - Website Explorer / Preview
+        - Documentation & Community
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation
+      placeholder: What workflow or developer experience problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      placeholder: Describe the desired CLI flags, schema fields, or UI behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      placeholder: Any workarounds or design trade-offs worth noting.

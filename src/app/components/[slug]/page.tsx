@@ -33,6 +33,24 @@ export async function generateMetadata({
   return {
     title: `${manifest.name} v${manifest.latestVersion}`,
     description: manifest.summary,
+    alternates: {
+      canonical: `/components/${manifest.slug}`,
+    },
+    openGraph: {
+      title: `${manifest.name} v${manifest.latestVersion} | Flutter Loom`,
+      description: manifest.summary,
+      url: `/components/${manifest.slug}`,
+      ...(manifest.preview.screenshot
+        ? {
+            images: [
+              {
+                url: manifest.preview.screenshot,
+                alt: `${manifest.name} preview`,
+              },
+            ],
+          }
+        : {}),
+    },
   };
 }
 

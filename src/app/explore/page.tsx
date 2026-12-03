@@ -7,6 +7,12 @@ import { getAllComponents } from '@/lib/registry';
 export const metadata: Metadata = {
   title: 'Explore Components',
   description: 'Search and filter Flutter UI components, screens, animations, and Material 3 widgets.',
+  alternates: { canonical: '/explore' },
+  openGraph: {
+    title: 'Explore Components | Flutter Loom',
+    description: 'Search and filter Flutter UI components, screens, animations, and Material 3 widgets.',
+    url: '/explore',
+  },
 };
 
 export default function ExplorePage() {

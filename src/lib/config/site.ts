@@ -10,7 +10,8 @@ export const siteConfig = {
   tagline: 'Beautiful Flutter components. Built by developers.',
   description:
     'Open-source Flutter UI component discovery platform. Explore animations, effects, shaders, and Material 3 widgets with copyable Dart code and agent prompts.',
-  url: 'https://flutterloom.dev',
+  url: 'https://flutterloom.in',
+  registryUrl: 'https://flutterloom.in/r',
   githubUrl: 'https://github.com/aryankumar06/flutter-loom',
   issuesUrl: 'https://github.com/aryankumar06/flutter-loom/issues',
   navLinks: [

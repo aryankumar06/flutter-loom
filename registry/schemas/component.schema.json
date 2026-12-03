@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://flutterloom.dev/schemas/component.schema.json",
+  "$id": "https://flutterloom.in/schemas/component.schema.json",
   "title": "Flutter Loom Component Manifest",
   "description": "Canonical component.json specification for Flutter Loom registry components.",
   "type": "object",

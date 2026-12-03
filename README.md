@@ -45,3 +45,15 @@ npm run build:registry -- --out registry-output
 npm run check:registry
 npm run test:registry
 ```
+
+## Community & Recognition
+
+- **Discussions:** [GitHub Discussions](https://github.com/aryankumar06/flutter-loom/discussions)
+- **Roadmap:** [ROADMAP.md](ROADMAP.md)
+- **Guidelines:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Contributor Recognition:** Every accepted component credits its author (`author.name` & `author.github`) directly in `component.json`, `/r/registry.json`, component cards, detail pages, and `flutter_loom info`.
+
+### Maintainers & Contributors
+
+- **Aryan Kumar** ([@aryankumar06](https://github.com/aryankumar06)) — Creator & Lead Maintainer (`inbox-screen`, core registry, website, and CLI)
+

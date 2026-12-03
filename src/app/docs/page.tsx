@@ -8,6 +8,13 @@ export const metadata: Metadata = {
   title: 'Documentation',
   description:
     'Architecture, metadata schema, versioning policy, static endpoints, and validation reference for Flutter Loom.',
+  alternates: { canonical: '/docs' },
+  openGraph: {
+    title: 'Documentation | Flutter Loom',
+    description:
+      'Architecture, metadata schema, versioning policy, static endpoints, and validation reference for Flutter Loom.',
+    url: '/docs',
+  },
 };
 
 const REGISTRY_TREE_SNIPPET = `registry/

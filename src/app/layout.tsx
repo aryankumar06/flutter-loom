@@ -25,16 +25,45 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
     default: `${siteConfig.name} | ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  keywords: [
+    'Flutter',
+    'Flutter UI',
+    'Flutter components',
+    'Dart registry',
+    'Flutter Loom',
+    'flutter_loom_cli',
+    'Material 3 widgets',
+  ],
   authors: [{ name: siteConfig.creator, url: 'https://github.com/aryankumar06' }],
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     title: `${siteConfig.name} | ${siteConfig.tagline}`,
     description: siteConfig.description,
+    url: siteConfig.url,
+    siteName: siteConfig.name,
     type: 'website',
+    images: [
+      {
+        url: '/r/files/inbox-screen/1.0.0/preview.png',
+        width: 1280,
+        height: 800,
+        alt: 'Flutter Loom UI component registry preview',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${siteConfig.name} | ${siteConfig.tagline}`,
+    description: siteConfig.description,
+    images: ['/r/files/inbox-screen/1.0.0/preview.png'],
   },
 };
 

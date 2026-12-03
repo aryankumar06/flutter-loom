@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions (Questions & Component Ideas)
+    url: https://github.com/aryankumar06/flutter-loom/discussions
+    about: Ask questions, share showcases, or brainstorm new Flutter Loom components with the community.
