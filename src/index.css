@@ -24,6 +24,8 @@
     --primary-foreground: 0 0% 98%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 94%;
+    --muted-foreground: 220 12% 44%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --accent: 240 4.8% 95.9%;
@@ -41,6 +43,8 @@
     --primary-foreground: 240 5.9% 10%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --accent: 240 3.7% 15.9%;
@@ -52,6 +56,10 @@
 
   * {
     box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 
   body {
@@ -76,7 +84,7 @@
 }
 
 .site-shell {
-  overflow: hidden;
+  overflow-x: hidden;
   background: var(--paper);
   transition: background 0.45s ease, color 0.45s ease;
 }

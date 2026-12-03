@@ -11,6 +11,8 @@ import {
 import { ArrowRight, ArrowUpRight, Moon, MousePointer2, Star, Sun } from 'lucide-react';
 import { BorderBeam } from 'border-beam';
 import { SilkBlendBackdrop } from '@/components/SilkBlendBackdrop';
+import { PhoneScrollHero } from '@/components/ui/phone-scroll-hero';
+import { MobileFlutterScreen } from '@/components/MobileFlutterScreen';
 
 const GITHUB_REPO_URL = 'https://github.com/aryankumar06/flutter-loom';
 const HANDLE_PADDING = 5;
@@ -31,6 +33,7 @@ function App() {
   const swipeTrackRef = useRef<HTMLDivElement>(null);
   const swipeFillRef = useRef<HTMLDivElement>(null);
   const swipeHandleRef = useRef<HTMLButtonElement>(null);
+  const showcaseRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
   const trackMetricsRef = useRef({ left: 0, width: 352, travel: 300 });
   const rafRef = useRef<number | null>(null);
@@ -104,14 +107,14 @@ function App() {
     setIsDiving(true);
     if (navigator.vibrate) navigator.vibrate(12);
 
-    window.open(GITHUB_REPO_URL, '_blank', 'noopener,noreferrer');
+    showcaseRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
     resetTimerRef.current = window.setTimeout(() => {
       setIsDiving(false);
       setHasProgress(false);
       setSliderValue(0);
       applySwipeVisual(0);
-    }, 1250);
+    }, 1150);
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
@@ -256,7 +259,7 @@ function App() {
                   className="swipe-handle"
                   type="button"
                   role="slider"
-                  aria-label="Swipe right to explore components on GitHub"
+                  aria-label="Swipe right to scroll to components"
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={sliderValue}
@@ -272,6 +275,31 @@ function App() {
             </div>
           </div>
         </section>
+
+        <div id="components" ref={showcaseRef} className="bg-[var(--paper)]">
+          <PhoneScrollHero
+            className="h-[54rem] md:h-[68rem]"
+            titleComponent={
+              <>
+                <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
+                  Flutter Loom · Mobile Surface
+                </p>
+                <h2
+                  className="mt-3 text-3xl font-semibold tracking-tight text-foreground md:text-5xl"
+                  style={{ fontFamily: "'Outfit', 'DM Sans', sans-serif" }}
+                >
+                  Material 3 screens,
+                  <br />
+                  <span className="mt-1 block text-4xl font-bold leading-none tracking-tight text-[#083da9] md:text-[5rem]">
+                    in your pocket
+                  </span>
+                </h2>
+              </>
+            }
+          >
+            <MobileFlutterScreen />
+          </PhoneScrollHero>
+        </div>
       </main>
 
       {AgentationOverlay ? (
