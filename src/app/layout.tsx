@@ -1,27 +1,50 @@
 import type { Metadata } from 'next';
-import { DM_Mono, DM_Sans, Outfit } from 'next/font/google';
+import localFont from 'next/font/local';
 import { siteConfig } from '@/lib/config/site';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import '@/index.css';
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const dmSans = localFont({
+  src: [
+    {
+      path: '../fonts/dm-sans-latin.woff2',
+      weight: '400 700',
+      style: 'normal',
+    },
+  ],
   variable: '--font-dm-sans',
+  display: 'swap',
 });
 
-const dmMono = DM_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
+const dmMono = localFont({
+  src: [
+    {
+      path: '../fonts/dm-mono-400-latin.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../fonts/dm-mono-500-latin.woff2',
+      weight: '500',
+      style: 'normal',
+    },
+  ],
   variable: '--font-dm-mono',
+  display: 'swap',
 });
 
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['200', '400', '500', '600', '700'],
+const outfit = localFont({
+  src: [
+    {
+      path: '../fonts/outfit-latin.woff2',
+      weight: '200 700',
+      style: 'normal',
+    },
+  ],
   variable: '--font-outfit',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
