@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { ArrowUpRight, Moon, Star, Sun } from 'lucide-react';
 import { BorderBeam } from 'border-beam';
 import { SilkBlendBackdrop } from '@/components/SilkBlendBackdrop';
 import { ButtonColorful } from '@/components/ui/button-colorful';
 
 const GITHUB_REPO_URL = 'https://github.com/aryankumar06/flutter-loom';
+
+const AgentationOverlay = import.meta.env.DEV
+  ? lazy(() => import('agentation').then((mod) => ({ default: mod.Agentation })))
+  : null;
 
 function App() {
   const [isLightMode, setIsLightMode] = useState(false);
@@ -90,6 +94,12 @@ function App() {
           </div>
         </section>
       </main>
+
+      {AgentationOverlay ? (
+        <Suspense fallback={null}>
+          <AgentationOverlay />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
