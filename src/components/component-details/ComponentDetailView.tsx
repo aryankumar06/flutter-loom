@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Download,
   FileJson,
   Image as ImageIcon,
   Maximize2,
@@ -24,6 +25,7 @@ import { CodeBlock } from '@/components/common/CodeBlock';
 import { ComponentStatsBadges } from '@/components/common/ComponentStatsBadges';
 import { ComponentCard } from '@/components/gallery/ComponentCard';
 import { buildAiPromptFromManifest, formatPlatformLabel } from '@/lib/registry/prompt';
+import { downloadRegistryFile, triggerBrowserDownload } from '@/lib/registry/download';
 import { recordComponentDownload, recordPromptCopy } from '@/lib/stats/component-stats';
 import { copyToClipboard } from '@/lib/utils/clipboard';
 import type {
@@ -63,6 +65,7 @@ export function ComponentDetailView({
   const [fileErrorsByUrl, setFileErrorsByUrl] = useState<Record<string, string>>({});
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const [downloadedFile, setDownloadedFile] = useState(false);
 
   // Hydrate latest manifest from static JSON endpoint /r/components/<slug>.json
   useEffect(() => {
@@ -156,6 +159,35 @@ export function ComponentDetailView({
     }
   };
 
+  const handleDownloadFile = async () => {
+    const targetFile =
+      activeFile ??
+      manifest.files.find((file) => file.installable && file.type === 'dart') ??
+      manifest.files[0];
+    if (!targetFile) return;
+
+    const baseName = fileDisplayName(targetFile);
+    const filename =
+      targetFile.type === 'dart'
+        ? `${manifest.slug.replace(/-/g, '_')}_${baseName}`
+        : baseName;
+
+    const cached = fileContentsByUrl[targetFile.url];
+    let ok = false;
+    if (cached !== undefined) {
+      triggerBrowserDownload(cached, filename);
+      ok = true;
+    } else {
+      ok = await downloadRegistryFile(targetFile.url, filename);
+    }
+
+    if (ok) {
+      setDownloadedFile(true);
+      recordComponentDownload(manifest.slug);
+      window.setTimeout(() => setDownloadedFile(false), 1800);
+    }
+  };
+
   const handleCopyPrompt = async () => {
     const resolvedMap = { ...fileContentsByUrl };
     const missingInstallable = manifest.files.filter(
@@ -204,6 +236,10 @@ export function ComponentDetailView({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <ComponentStatsBadges slug={manifest.slug} />
+          <button type="button" onClick={handleDownloadFile} className="empty-state-btn">
+            {downloadedFile ? <Check size={14} /> : <Download size={14} />}
+            <span>{downloadedFile ? 'Downloaded' : 'Download'}</span>
+          </button>
           <button type="button" onClick={handleCopyCode} className="empty-state-btn">
             {copiedCode ? <Check size={14} /> : <Copy size={14} />}
             <span>{copiedCode ? 'Code copied' : 'Copy Code'}</span>
