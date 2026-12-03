@@ -4,7 +4,7 @@ An open-source Flutter UI component registry, live Flutter Web preview runner, s
 
 ## Quick Start (Flutter Loom CLI)
 
-Once published to pub.dev:
+Published on pub.dev:
 
 ```bash
 dart pub global activate flutter_loom_cli
