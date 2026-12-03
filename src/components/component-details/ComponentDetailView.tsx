@@ -7,10 +7,12 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Image as ImageIcon,
   Maximize2,
   Minimize2,
   Monitor,
   Moon,
+  Play,
   Smartphone,
   Sparkles,
   Sun,
@@ -18,11 +20,11 @@ import {
 } from 'lucide-react';
 import { CodeBlock } from '@/components/common/CodeBlock';
 import { ComponentCard } from '@/components/gallery/ComponentCard';
-import { getCategoryMeta } from '@/lib/registry/categories';
 import { copyToClipboard } from '@/lib/utils/clipboard';
 import type { FlutterComponent } from '@/types/component';
 
 type PreviewDevice = 'mobile' | 'tablet' | 'desktop';
+type PreviewMode = 'live' | 'screenshot';
 
 interface ComponentDetailViewProps {
   component: FlutterComponent;
@@ -31,13 +33,15 @@ interface ComponentDetailViewProps {
 
 export function ComponentDetailView({ component, related }: ComponentDetailViewProps) {
   const [previewTheme, setPreviewTheme] = useState<'dark' | 'light'>('dark');
+  const [previewMode, setPreviewMode] = useState<PreviewMode>(
+    component.previewUrl ? 'live' : 'screenshot'
+  );
   const [device, setDevice] = useState<PreviewDevice>('desktop');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeFileIndex, setActiveFileIndex] = useState(0);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
-  const category = getCategoryMeta(component.category);
   const activeFile = component.files[activeFileIndex] ?? component.files[0];
 
   const handleCopyCode = async () => {
@@ -56,11 +60,19 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
   };
 
   const previewWidthClass =
-    device === 'mobile' ? 'max-w-[375px]' : device === 'tablet' ? 'max-w-[768px]' : 'w-full';
+    device === 'mobile'
+      ? 'w-full max-w-[375px]'
+      : device === 'tablet'
+        ? 'w-full max-w-[768px]'
+        : 'w-full';
+
+  const iframeSrc = component.previewUrl
+    ? `${component.previewUrl}?theme=${previewTheme}`
+    : undefined;
 
   return (
     <div className="subpage-container space-y-10">
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/explore"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
@@ -69,29 +81,15 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
           <span>Explore components</span>
         </Link>
 
-        <div className="mt-4 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {category?.name ?? component.category}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {component.name}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              {component.description}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button type="button" onClick={handleCopyCode} className="empty-state-btn">
-              {copiedCode ? <Check size={14} /> : <Copy size={14} />}
-              <span>{copiedCode ? 'Code copied' : 'Copy Code'}</span>
-            </button>
-            <button type="button" onClick={handleCopyPrompt} className="empty-state-primary">
-              {copiedPrompt ? <Check size={14} /> : <Sparkles size={14} />}
-              <span>{copiedPrompt ? 'Prompt copied' : 'Copy AI Prompt'}</span>
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button type="button" onClick={handleCopyCode} className="empty-state-btn">
+            {copiedCode ? <Check size={14} /> : <Copy size={14} />}
+            <span>{copiedCode ? 'Code copied' : 'Copy Code'}</span>
+          </button>
+          <button type="button" onClick={handleCopyPrompt} className="empty-state-primary">
+            {copiedPrompt ? <Check size={14} /> : <Sparkles size={14} />}
+            <span>{copiedPrompt ? 'Prompt copied' : 'Copy AI Prompt'}</span>
+          </button>
         </div>
       </div>
 
@@ -105,7 +103,36 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {component.previewUrl && component.previewImage && (
+              <div className="inline-flex rounded border border-border p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('live')}
+                  className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                    previewMode === 'live'
+                      ? 'bg-[#083da9] text-white'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Play size={11} />
+                  <span>Live Flutter Web</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewMode('screenshot')}
+                  className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+                    previewMode === 'screenshot'
+                      ? 'bg-[#083da9] text-white'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <ImageIcon size={11} />
+                  <span>Screenshot</span>
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setPreviewTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -113,7 +140,7 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
               aria-label="Toggle preview theme"
             >
               {previewTheme === 'dark' ? <Moon size={13} /> : <Sun size={13} />}
-              <span>{previewTheme === 'dark' ? 'Dark preview' : 'Light preview'}</span>
+              <span>{previewTheme === 'dark' ? 'Dark scrim' : 'Light scrim'}</span>
             </button>
           </div>
 
@@ -168,20 +195,30 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
           </div>
         </div>
 
-        <div className="flex min-h-[340px] flex-1 items-center justify-center p-6">
+        <div className="flex min-h-[440px] flex-1 items-center justify-center bg-[#edf1f6] p-4 sm:p-6">
           <div
-            className={`mx-auto flex min-h-[260px] flex-col items-center justify-center rounded-md border p-8 text-center transition-all ${previewWidthClass} ${
-              previewTheme === 'dark'
-                ? 'border-white/10 bg-[#0b1320] text-[#dce6f4]'
-                : 'border-[#dde3eb] bg-[#f8fafc] text-[#0d1726]'
+            className={`mx-auto overflow-hidden rounded-md border border-border bg-[#060710] shadow-sm transition-all ${previewWidthClass} ${
+              isFullscreen ? 'h-full' : 'h-[460px]'
             }`}
           >
-            <p className="font-mono text-xs uppercase tracking-wider opacity-70">
-              Preview surface ({device})
-            </p>
-            <p className="mt-2 max-w-md text-sm opacity-80">
-              Interactive preview frame ready for {component.name}.
-            </p>
+            {previewMode === 'live' && iframeSrc ? (
+              <iframe
+                key={iframeSrc}
+                src={iframeSrc}
+                title={`${component.name} Flutter Web preview`}
+                className="h-full w-full border-0"
+              />
+            ) : component.previewImage ? (
+              <img
+                src={component.previewImage}
+                alt={`${component.name} preview screenshot`}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center p-8 text-center text-sm text-white/70">
+                Preview unavailable.
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -211,6 +248,7 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
               code={activeFile.code}
               language={activeFile.language}
               fileName={activeFile.fileName}
+              theme="dark"
             />
           )}
         </div>
@@ -269,7 +307,7 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
 
           <div className="border-t border-border pt-4">
             <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              Dependencies
+              Dependencies &amp; Assets
             </p>
             {component.dependencies.length > 0 ? (
               <ul className="mt-2 space-y-1.5 font-mono text-xs">
@@ -281,7 +319,10 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-xs text-muted-foreground">Flutter SDK only</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                Flutter SDK only (dart:ui, material). No external packages, custom fonts, assets, or
+                GLSL shaders required.
+              </p>
             )}
           </div>
 

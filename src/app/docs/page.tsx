@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { CodeBlock } from '@/components/common/CodeBlock';
+import { SubpageHero } from '@/components/layout/SubpageHero';
 
 export const metadata: Metadata = {
   title: 'Documentation',
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 const PUBSPEC_SNIPPET = `environment:
-  sdk: '>=3.3.0 <4.0.0'
-  flutter: '>=3.19.0'
+  sdk: '>=3.6.0 <4.0.0'
+  flutter: '>=3.27.0'
 
 dependencies:
   flutter:
@@ -26,24 +27,17 @@ const DOC_SECTIONS = [
 
 export default function DocsPage() {
   return (
-    <main className="subpage-theme-dark min-h-[75vh]">
-      <div className="subpage-container">
-        <div className="space-y-3 border-b border-border pb-8">
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-            <BookOpen size={14} strokeWidth={1.7} />
-            <span>Documentation</span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Flutter Loom Docs
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            How the static component catalog is organized in Phase 1, what Flutter SDK baselines
-            components target, and how upcoming CLI installation will work.
-          </p>
-        </div>
+    <main className="subpage-shell">
+      <SubpageHero
+        kicker="Documentation"
+        title="Flutter Loom"
+        emphasis="reference guide."
+        description="How the static component catalog works, target Flutter SDK requirements, and how components are installed."
+      />
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <aside className="lg:sticky lg:top-24 lg:self-start">
+      <div className="subpage-container">
+        <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <aside className="lg:sticky lg:top-8 lg:self-start">
             <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
               On this page
             </p>
@@ -67,64 +61,75 @@ export default function DocsPage() {
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Flutter Loom is an open-source discovery and reference hub for Flutter UI widgets.
-                Phase 1 establishes the static web foundation, category taxonomy, metadata schema,
-                and detail layouts before the first community-authored components are published.
+                Each published component includes a compiled Flutter Web preview, clean Dart source
+                files, dependency notes, and a ready-to-use AI coding-agent prompt.
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Target Flutter and Dart baseline requirements for contributed widgets:
+                Recommended Flutter and Dart SDK baseline:
               </p>
-              <CodeBlock code={PUBSPEC_SNIPPET} language="yaml" fileName="pubspec.yaml" />
+              <CodeBlock code={PUBSPEC_SNIPPET} language="yaml" fileName="pubspec.yaml" theme="dark" />
             </section>
 
-            <section id="using-components" className="scroll-mt-24 space-y-3 border-t border-border pt-8">
+            <section
+              id="using-components"
+              className="scroll-mt-24 space-y-3 border-t border-border pt-8"
+            >
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
                 2. Using Components
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Once components are added to the registry, each entry on{' '}
-                <Link href="/explore" className="text-[#4f83eb] underline-offset-4 hover:underline">
+                Browse components on{' '}
+                <Link href="/explore" className="text-[#083da9] underline-offset-4 hover:underline">
                   /explore
                 </Link>{' '}
-                links to its detail view with responsive preview toggles, Dart source tabs,
-                dependency notes, and a copyable AI prompt.
+                and open any detail page to toggle preview sizes, test live Flutter Web rendering,
+                inspect Dart source files, or copy the prompt for your coding agent.
               </p>
             </section>
 
-            <section id="component-registry" className="scroll-mt-24 space-y-3 border-t border-border pt-8">
+            <section
+              id="component-registry"
+              className="scroll-mt-24 space-y-3 border-t border-border pt-8"
+            >
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="text-xl font-semibold tracking-tight text-foreground">
                   3. Component Registry
                 </h2>
                 <span className="rounded border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Phase 1 Static · CLI Planned
+                  Static Registry · CLI Planned
                 </span>
               </div>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                In Phase 1, the registry is backed by typed static metadata inside the repository.
-                A versioned remote JSON registry and registry CLI are planned for a later phase and
-                are not active yet.
+                Components are registered as typed static metadata paired with self-contained Dart
+                files and verified widget tests. A remote JSON registry CLI for direct terminal
+                installation is planned for a future phase.
               </p>
             </section>
 
-            <section id="installation" className="scroll-mt-24 space-y-3 border-t border-border pt-8">
+            <section
+              id="installation"
+              className="scroll-mt-24 space-y-3 border-t border-border pt-8"
+            >
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
                 4. Installation
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                When components are published, you will copy their Dart files directly into your
-                Flutter project&apos;s <code className="font-mono text-xs">lib/widgets/</code>{' '}
-                directory and add any listed pub.dev packages to{' '}
-                <code className="font-mono text-xs">pubspec.yaml</code>.
+                Copy the widget&apos;s Dart file directly into your Flutter project&apos;s{' '}
+                <code className="font-mono text-xs">lib/widgets/</code> directory and add any listed
+                pub.dev dependencies to <code className="font-mono text-xs">pubspec.yaml</code>.
               </p>
             </section>
 
-            <section id="contributing" className="scroll-mt-24 space-y-4 border-t border-border pt-8">
+            <section
+              id="contributing"
+              className="scroll-mt-24 space-y-4 border-t border-border pt-8"
+            >
               <h2 className="text-xl font-semibold tracking-tight text-foreground">
                 5. Contributing
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Components are submitted via GitHub pull requests against the repository. Review the
-                required metadata fields and guidelines before opening a PR.
+                required metadata fields and widget test standards before opening a PR.
               </p>
               <Link href="/contribute" className="empty-state-primary">
                 <span>Read the contribution guide</span>

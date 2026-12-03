@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowUpRight, GitPullRequest } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { CodeBlock } from '@/components/common/CodeBlock';
+import { SubpageHero } from '@/components/layout/SubpageHero';
 import { siteConfig } from '@/lib/config/site';
 
 export const metadata: Metadata = {
@@ -10,12 +11,12 @@ export const metadata: Metadata = {
 };
 
 const METADATA_SCHEMA_SAMPLE = `{
-  "slug": "your-component-slug",
-  "name": "Component Name",
-  "category": "animations",
-  "flutterSdk": ">=3.19.0",
-  "dartSdk": ">=3.3.0",
-  "platforms": ["Android", "iOS", "Web"],
+  "slug": "bento-mesh-aura-background",
+  "name": "Bento Mesh Aura Background",
+  "category": "background-effects",
+  "flutterSdk": ">=3.27.0",
+  "dartSdk": ">=3.6.0",
+  "platforms": ["Android", "iOS", "Web", "macOS", "Windows", "Linux"],
   "dependencies": []
 }`;
 
@@ -28,7 +29,7 @@ const CONTRIBUTION_STEPS = [
   {
     step: '02',
     title: 'Prepare self-contained Dart source',
-    body: 'Keep dependencies minimal, target Material 3, and verify null-safety across mobile, web, and desktop.',
+    body: 'Keep dependencies minimal, target Material 3, and verify flutter analyze and widget tests pass.',
   },
   {
     step: '03',
@@ -38,28 +39,20 @@ const CONTRIBUTION_STEPS = [
   {
     step: '04',
     title: 'Open a GitHub pull request',
-    body: 'Share a short description and preview recording in your PR so maintainers can review and publish it.',
+    body: 'Include your demo screen and preview screenshot so maintainers can review and publish it.',
   },
 ];
 
 export default function ContributePage() {
   return (
-    <main className="subpage-theme-dark min-h-[75vh]">
-      <div className="subpage-container space-y-12">
-        <div className="space-y-3 border-b border-border pb-8">
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-            <GitPullRequest size={14} strokeWidth={1.7} />
-            <span>Open Source Contributions</span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Contribute to Flutter Loom
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Flutter Loom accepts community component submissions through GitHub pull requests.
-            Self-serve web uploads and accounts are intentionally out of scope for Phase 1.
-          </p>
-
-          <div className="flex flex-wrap gap-3 pt-3">
+    <main className="subpage-shell">
+      <SubpageHero
+        kicker="Open Source Contributions"
+        title="Contribute to"
+        emphasis="Flutter Loom."
+        description="Submit reusable Flutter components via GitHub pull requests. Self-serve web uploads and accounts are out of scope."
+        actions={
+          <>
             <a
               href={siteConfig.githubUrl}
               target="_blank"
@@ -73,21 +66,20 @@ export default function ContributePage() {
               href={siteConfig.issuesUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="empty-state-btn"
+              className="rounded-md border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/20 inline-flex items-center gap-1.5"
             >
-              <span>Propose a component issue</span>
+              <span>Propose a component</span>
               <ArrowUpRight size={13} />
             </a>
-            <Link href="/docs" className="empty-state-btn">
-              Documentation
-            </Link>
-          </div>
-        </div>
+          </>
+        }
+      />
 
+      <div className="subpage-container space-y-12">
         <section className="grid gap-4 sm:grid-cols-2">
           {CONTRIBUTION_STEPS.map((item) => (
             <div key={item.step} className="rounded-lg border border-border bg-background p-5">
-              <span className="font-mono text-xs text-[#4f83eb]">{item.step}</span>
+              <span className="font-mono text-xs text-[#083da9]">{item.step}</span>
               <h2 className="mt-2 text-base font-semibold text-foreground">{item.title}</h2>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
             </div>
@@ -95,17 +87,23 @@ export default function ContributePage() {
         </section>
 
         <section className="space-y-4">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">Component metadata format</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Every published component follows the `FlutterComponent` schema defined in{' '}
-              <code className="font-mono text-xs">src/types/component.ts</code>.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-foreground">Component metadata format</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Every published component follows the `FlutterComponent` schema defined in{' '}
+                <code className="font-mono text-xs">src/types/component.ts</code>.
+              </p>
+            </div>
+            <Link href="/docs" className="text-xs font-medium text-[#083da9] hover:underline">
+              Read full docs
+            </Link>
           </div>
           <CodeBlock
             code={METADATA_SCHEMA_SAMPLE}
             language="json"
             fileName="component-metadata.json"
+            theme="dark"
           />
         </section>
       </div>

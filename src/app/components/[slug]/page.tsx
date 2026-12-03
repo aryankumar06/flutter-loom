@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { SubpageHero } from '@/components/layout/SubpageHero';
 import { ComponentDetailView } from '@/components/component-details/ComponentDetailView';
 import { ComponentNotFound } from '@/components/component-details/ComponentNotFound';
 import { componentRegistry, getComponentBySlug, getRelatedComponents } from '@/lib/registry';
+import { getCategoryMeta } from '@/lib/registry/categories';
 
 export function generateStaticParams() {
   if (componentRegistry.length === 0) {
@@ -37,16 +39,34 @@ export default async function ComponentDetailPage({
   const { slug } = await params;
   const component = getComponentBySlug(slug);
 
-  return (
-    <main className="subpage-theme-dark min-h-[75vh]">
-      {component ? (
-        <ComponentDetailView
-          component={component}
-          related={getRelatedComponents(component)}
+  if (!component) {
+    return (
+      <main className="subpage-shell">
+        <SubpageHero
+          kicker="Component Registry"
+          title="Component"
+          emphasis="not found."
+          description="No published component matched the requested slug."
         />
-      ) : (
         <ComponentNotFound slug={slug === 'empty' ? undefined : slug} />
-      )}
+      </main>
+    );
+  }
+
+  const category = getCategoryMeta(component.category);
+
+  return (
+    <main className="subpage-shell">
+      <SubpageHero
+        kicker={category?.name ?? component.category}
+        title={component.name}
+        emphasis={`Flutter ${component.flutterSdk}`}
+        description={component.description}
+      />
+      <ComponentDetailView
+        component={component}
+        related={getRelatedComponents(component)}
+      />
     </main>
   );
 }

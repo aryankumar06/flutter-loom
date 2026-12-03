@@ -67,6 +67,8 @@ export interface FlutterComponent {
   aiPrompt: string;
   installNotes: string;
   publishedAt: string;
+  previewUrl?: string;
+  previewImage?: string;
   featured?: boolean;
   relatedSlugs?: string[];
 }

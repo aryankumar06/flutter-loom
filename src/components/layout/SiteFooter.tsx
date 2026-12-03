@@ -1,19 +1,10 @@
-"use client";
-
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Github, Mail } from 'lucide-react';
 import { siteConfig } from '@/lib/config/site';
 
 export function SiteFooter() {
-  const pathname = usePathname();
-  const isHome = pathname === '/';
-
   return (
-    <footer
-      className={`site-footer ${isHome ? '' : 'subpage-theme-dark site-footer-subpage'}`}
-      id="developer-footer"
-    >
+    <footer className="site-footer" id="developer-footer">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
           <Link href="/" className="site-footer-name">

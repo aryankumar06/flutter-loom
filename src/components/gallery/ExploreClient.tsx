@@ -43,19 +43,6 @@ export function ExploreClient() {
 
   return (
     <div className="subpage-container space-y-12">
-      <div className="space-y-3">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-          Component Discovery
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-          Explore Flutter components
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Search across published widgets, animations, shaders, and interactive Material 3
-          patterns. Filter by category or sort order.
-        </p>
-      </div>
-
       {/* Search & Sort Controls */}
       <div className="flex flex-col gap-3 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex flex-1 items-center gap-2.5 rounded-md border border-border bg-background px-3 py-2 text-sm">

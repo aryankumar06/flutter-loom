@@ -13,10 +13,8 @@ export function SiteHeader() {
   const { isLightMode, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const isHome = pathname === '/';
-
   return (
-    <header className={`topbar ${isHome ? '' : 'topbar-subpage'}`}>
+    <header className="topbar">
       <Link
         className="wordmark"
         href="/"
