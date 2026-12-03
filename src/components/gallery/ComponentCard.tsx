@@ -23,7 +23,10 @@ export function ComponentCard({ component }: { component: FlutterComponent }) {
         )}
         <div className="p-5 pb-0">
           <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
-            <span>{category?.name ?? component.category}</span>
+            <span>
+              {category?.name ?? component.category}
+              {component.subcategory ? ` -> ${component.subcategory}` : ''}
+            </span>
             <span>Flutter {component.flutterSdk}</span>
           </div>
           <h3 className="mt-3 text-base font-semibold tracking-tight text-foreground group-hover:text-[#083da9]">

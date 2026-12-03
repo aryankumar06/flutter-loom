@@ -54,11 +54,14 @@ export default async function ComponentDetailPage({
   }
 
   const category = getCategoryMeta(component.category);
+  const heroKicker = [category?.name ?? component.category, component.subcategory]
+    .filter(Boolean)
+    .join(' -> ');
 
   return (
     <main className="subpage-shell">
       <SubpageHero
-        kicker={category?.name ?? component.category}
+        kicker={heroKicker}
         title={component.name}
         emphasis={`Flutter ${component.flutterSdk}`}
         description={component.description}

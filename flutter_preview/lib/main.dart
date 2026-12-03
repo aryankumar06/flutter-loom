@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'demos/bento_mesh_aura_demo.dart';
+import 'demos/inbox_screen_demo.dart';
 
 void main() {
   final isLight = Uri.base.queryParameters['theme'] == 'light';
@@ -20,7 +20,7 @@ class FlutterLoomPreviewApp extends StatelessWidget {
       theme: ThemeData(useMaterial3: true, brightness: Brightness.light),
       darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark),
       themeMode: initialLightMode ? ThemeMode.light : ThemeMode.dark,
-      home: BentoMeshAuraDemo(initialLightMode: initialLightMode),
+      home: InboxScreenDemo(initialLightMode: initialLightMode),
     );
   }
 }

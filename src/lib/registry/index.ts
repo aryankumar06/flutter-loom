@@ -4,414 +4,29 @@ import type {
   FlutterComponent,
 } from '@/types/component';
 
-const BENTO_MESH_AURA_SOURCE = `import 'dart:ui';
+const INBOX_SCREEN_SOURCE = "import 'dart:math' as math;\n\nimport 'package:flutter/material.dart';\nimport 'package:flutter/services.dart';\n\n/// Summary model representing a chat thread or outgoing pending request in [InboxScreen].\n@immutable\nclass InboxConversation {\n  const InboxConversation({\n    required this.id,\n    required this.peerId,\n    required this.peerName,\n    required this.peerHandle,\n    required this.lastMessageSnippet,\n    required this.lastActiveTime,\n    this.peerAvatarUrl,\n    this.peerAvatarInitials,\n    this.peerGradientColors = const [Color(0xFF6B00EB), Color(0xFF0070EB)],\n    this.unreadCount = 0,\n    this.messageCount = 0,\n    this.isOnline = false,\n    this.isPending = false,\n    this.isVerified = false,\n    this.isUnsent = false,\n  });\n\n  final String id;\n  final String peerId;\n  final String peerName;\n  final String peerHandle;\n  final String? peerAvatarUrl;\n  final String? peerAvatarInitials;\n  final List<Color> peerGradientColors;\n  final String lastMessageSnippet;\n  final String lastActiveTime;\n  final int unreadCount;\n  final int messageCount;\n  final bool isOnline;\n  final bool isPending;\n  final bool isVerified;\n  final bool isUnsent;\n\n  String get resolvedInitials {\n    final explicit = peerAvatarInitials?.trim();\n    if (explicit != null && explicit.isNotEmpty) return explicit;\n    final parts = peerName\n        .trim()\n        .split(RegExp(r'\\s+'))\n        .where((part) => part.isNotEmpty)\n        .toList();\n    if (parts.isEmpty) return '?';\n    if (parts.length == 1) return parts.first[0].toUpperCase();\n    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();\n  }\n\n  String get resolvedFirstName {\n    final trimmed = peerName.trim();\n    if (trimmed.isEmpty) return 'Peer';\n    return trimmed.split(RegExp(r'\\s+')).first;\n  }\n}\n\n/// Model representing an incoming connection or meet-up request in [InboxScreen].\n@immutable\nclass InboxRequestItem {\n  const InboxRequestItem({\n    required this.id,\n    required this.senderId,\n    required this.senderName,\n    required this.senderHandle,\n    this.senderAvatarUrl,\n    this.kind = 'connect',\n    this.spotName,\n    this.senderGradientColors = const [Color(0xFF78A3AD), Color(0xFF6B00EB)],\n    this.isVerified = false,\n  });\n\n  final String id;\n  final String senderId;\n  final String senderName;\n  final String senderHandle;\n  final String? senderAvatarUrl;\n  final String kind;\n  final String? spotName;\n  final List<Color> senderGradientColors;\n  final bool isVerified;\n}\n\n/// Model for a selectable connection shown inside the compose bottom sheet.\n@immutable\nclass InboxContact {\n  const InboxContact({\n    required this.id,\n    required this.displayName,\n    required this.username,\n    this.avatarUrl,\n    this.gradientColors = const [Color(0xFF6B00EB), Color(0xFF48CBE4)],\n    this.isVerified = false,\n  });\n\n  final String id;\n  final String displayName;\n  final String username;\n  final String? avatarUrl;\n  final List<Color> gradientColors;\n  final bool isVerified;\n}\n\n/// Visual tokens for [InboxScreen] supporting dark obsidian and crisp light presets.\n@immutable\nclass InboxScreenTheme {\n  const InboxScreenTheme({\n    required this.backgroundColor,\n    required this.surfaceColor,\n    required this.surfaceElevatedColor,\n    required this.borderColor,\n    required this.accentColor,\n    required this.accentForegroundColor,\n    required this.brandColor,\n    required this.verifiedBadgeColor,\n    required this.onlineIndicatorColor,\n    required this.textPrimary,\n    required this.textSecondary,\n    required this.textMuted,\n    required this.heroGradientColors,\n    required this.overlayStyle,\n  });\n\n  factory InboxScreenTheme.obsidian() => const InboxScreenTheme(\n        backgroundColor: Color(0xFF050608),\n        surfaceColor: Color(0xFF151618),\n        surfaceElevatedColor: Color(0xFF1F2026),\n        borderColor: Color(0xFF232429),\n        accentColor: Color(0xFFD7FF64),\n        accentForegroundColor: Color(0xFF0B0B10),\n        brandColor: Color(0xFF6B00EB),\n        verifiedBadgeColor: Color(0xFFFF2D55),\n        onlineIndicatorColor: Color(0xFF22C55E),\n        textPrimary: Colors.white,\n        textSecondary: Color(0xFF989BA8),\n        textMuted: Color(0xFF7B7E8C),\n        heroGradientColors: [\n          Color(0xFF78A3AD),\n          Color(0xFF7D78A8),\n          Color(0xFF9790BA),\n          Color(0xFFA9ABB8),\n        ],\n        overlayStyle: SystemUiOverlayStyle.light,\n      );\n\n  factory InboxScreenTheme.light() => const InboxScreenTheme(\n        backgroundColor: Color(0xFFF6F7F5),\n        surfaceColor: Colors.white,\n        surfaceElevatedColor: Color(0xFFECEEF3),\n        borderColor: Color(0xFFDFE3EC),\n        accentColor: Color(0xFF083DA9),\n        accentForegroundColor: Colors.white,\n        brandColor: Color(0xFF083DA9),\n        verifiedBadgeColor: Color(0xFFFF2D55),\n        onlineIndicatorColor: Color(0xFF16A34A),\n        textPrimary: Color(0xFF101828),\n        textSecondary: Color(0xFF475467),\n        textMuted: Color(0xFF667085),\n        heroGradientColors: [\n          Color(0xFF072C79),\n          Color(0xFF0E45A6),\n          Color(0xFF2E6AD0),\n          Color(0xFF6C9AE6),\n        ],\n        overlayStyle: SystemUiOverlayStyle.light,\n      );\n\n  final Color backgroundColor;\n  final Color surfaceColor;\n  final Color surfaceElevatedColor;\n  final Color borderColor;\n  final Color accentColor;\n  final Color accentForegroundColor;\n  final Color brandColor;\n  final Color verifiedBadgeColor;\n  final Color onlineIndicatorColor;\n  final Color textPrimary;\n  final Color textSecondary;\n  final Color textMuted;\n  final List<Color> heroGradientColors;\n  final SystemUiOverlayStyle overlayStyle;\n}\n\n/// Filter modes for [InboxScreen].\nenum InboxFilterTab { all, unread, requests }\n\n/// Reusable Messages / Inbox screen featuring a rounded 4-color gradient\n/// \"Let's Stay Connected\" hero header with search, connected-people strip,\n/// segmented All / Unread / Requests pills, incoming request actions, and\n/// staggered conversation rows.\nclass InboxScreen extends StatefulWidget {\n  const InboxScreen({\n    super.key,\n    required this.conversations,\n    this.incomingRequests = const [],\n    this.contacts = const [],\n    this.heroTitleLine1 = \"Let's Stay\",\n    this.heroTitleLine2 = 'Connected',\n    this.searchHint = 'Search...',\n    this.addContactLabel = 'Add',\n    this.emptyActionLabel = 'Discover People',\n    this.isLoading = false,\n    this.theme,\n    this.bottomPadding = 100,\n    this.onBack,\n    this.onRefresh,\n    this.onConversationTap,\n    this.onStartChat,\n    this.onComposeTap,\n    this.onAcceptRequest,\n    this.onDeclineRequest,\n    this.onDiscoverTap,\n  });\n\n  final List<InboxConversation> conversations;\n  final List<InboxRequestItem> incomingRequests;\n  final List<InboxContact> contacts;\n  final String heroTitleLine1;\n  final String heroTitleLine2;\n  final String searchHint;\n  final String addContactLabel;\n  final String emptyActionLabel;\n  final bool isLoading;\n  final InboxScreenTheme? theme;\n  final double bottomPadding;\n  final VoidCallback? onBack;\n  final Future<void> Function()? onRefresh;\n  final ValueChanged<InboxConversation>? onConversationTap;\n  final ValueChanged<InboxContact>? onStartChat;\n  final VoidCallback? onComposeTap;\n  final ValueChanged<InboxRequestItem>? onAcceptRequest;\n  final ValueChanged<InboxRequestItem>? onDeclineRequest;\n  final VoidCallback? onDiscoverTap;\n\n  @override\n  State<InboxScreen> createState() => _InboxScreenState();\n}\n\nclass _InboxScreenState extends State<InboxScreen> {\n  final TextEditingController _searchController = TextEditingController();\n  String _searchQuery = '';\n  InboxFilterTab _activeFilter = InboxFilterTab.all;\n\n  @override\n  void dispose() {\n    _searchController.dispose();\n    super.dispose();\n  }\n\n  InboxScreenTheme get _resolvedTheme =>\n      widget.theme ?? InboxScreenTheme.obsidian();\n\n  void _handleCompose(InboxScreenTheme palette) {\n    HapticFeedback.lightImpact();\n    if (widget.onComposeTap != null) {\n      widget.onComposeTap!();\n      return;\n    }\n\n    showModalBottomSheet<void>(\n      context: context,\n      isScrollControlled: true,\n      backgroundColor: Colors.transparent,\n      builder: (sheetCtx) {\n        final people = widget.contacts;\n        return Container(\n          height: MediaQuery.sizeOf(sheetCtx).height * 0.58,\n          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),\n          decoration: BoxDecoration(\n            color: palette.surfaceColor,\n            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),\n            border: Border(top: BorderSide(color: palette.borderColor)),\n          ),\n          child: Column(\n            crossAxisAlignment: CrossAxisAlignment.start,\n            children: [\n              Center(\n                child: Container(\n                  width: 40,\n                  height: 4,\n                  decoration: BoxDecoration(\n                    color: palette.borderColor,\n                    borderRadius: BorderRadius.circular(999),\n                  ),\n                ),\n              ),\n              const SizedBox(height: 14),\n              Text(\n                'Start a Conversation',\n                style: TextStyle(\n                  fontSize: 20,\n                  fontWeight: FontWeight.w700,\n                  color: palette.textPrimary,\n                  letterSpacing: -0.3,\n                ),\n              ),\n              const SizedBox(height: 4),\n              Text(\n                'Pick someone you are connected with',\n                style: TextStyle(\n                  fontSize: 12.5,\n                  color: palette.textSecondary,\n                ),\n              ),\n              const SizedBox(height: 14),\n              Expanded(\n                child: people.isEmpty\n                    ? Center(\n                        child: Text(\n                          'No available connections right now.',\n                          textAlign: TextAlign.center,\n                          style: TextStyle(\n                            color: palette.textSecondary,\n                            fontWeight: FontWeight.w600,\n                          ),\n                        ),\n                      )\n                    : ListView.separated(\n                        physics: const BouncingScrollPhysics(),\n                        itemCount: people.length,\n                        separatorBuilder: (ctx, idx) =>\n                            const SizedBox(height: 8),\n                        itemBuilder: (_, idx) {\n                          final person = people[idx];\n                          final initials = person.displayName.trim().isNotEmpty\n                              ? person.displayName.trim()[0].toUpperCase()\n                              : '?';\n                          return ListTile(\n                            contentPadding: const EdgeInsets.symmetric(\n                              horizontal: 8,\n                              vertical: 2,\n                            ),\n                            leading: _InboxAvatar(\n                              avatarUrl: person.avatarUrl,\n                              initials: initials,\n                              size: 44,\n                              gradientColors: person.gradientColors,\n                            ),\n                            title: Row(\n                              children: [\n                                Flexible(\n                                  child: Text(\n                                    person.displayName,\n                                    maxLines: 1,\n                                    overflow: TextOverflow.ellipsis,\n                                    style: TextStyle(\n                                      fontWeight: FontWeight.w700,\n                                      fontSize: 15.5,\n                                      color: palette.textPrimary,\n                                    ),\n                                  ),\n                                ),\n                                if (person.isVerified)\n                                  Padding(\n                                    padding: const EdgeInsets.only(left: 5),\n                                    child: Icon(\n                                      Icons.verified_rounded,\n                                      size: 14,\n                                      color: palette.verifiedBadgeColor,\n                                    ),\n                                  ),\n                              ],\n                            ),\n                            subtitle: Text(\n                              '@${person.username}',\n                              style: TextStyle(\n                                color: palette.textMuted,\n                                fontWeight: FontWeight.w600,\n                                fontSize: 12.5,\n                              ),\n                            ),\n                            trailing: Container(\n                              padding: const EdgeInsets.symmetric(\n                                horizontal: 14,\n                                vertical: 7,\n                              ),\n                              decoration: BoxDecoration(\n                                color: palette.brandColor,\n                                borderRadius: BorderRadius.circular(999),\n                              ),\n                              child: const Text(\n                                'Chat',\n                                style: TextStyle(\n                                  color: Colors.white,\n                                  fontWeight: FontWeight.w700,\n                                  fontSize: 12,\n                                ),\n                              ),\n                            ),\n                            onTap: () {\n                              HapticFeedback.lightImpact();\n                              Navigator.of(sheetCtx).pop();\n                              widget.onStartChat?.call(person);\n                            },\n                          );\n                        },\n                      ),\n              ),\n            ],\n          ),\n        );\n      },\n    );\n  }\n\n  void _handleConversationTap(InboxConversation conversation) {\n    HapticFeedback.lightImpact();\n    if (conversation.isPending) {\n      ScaffoldMessenger.of(context)\n        ..hideCurrentSnackBar()\n        ..showSnackBar(\n          SnackBar(\n            behavior: SnackBarBehavior.floating,\n            content: Text(\n              'Request sent to ${conversation.peerName} — chat opens once they accept.',\n            ),\n          ),\n        );\n      return;\n    }\n    widget.onConversationTap?.call(conversation);\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    final palette = _resolvedTheme;\n    final topInset = MediaQuery.paddingOf(context).top;\n    final query = _searchQuery.trim().toLowerCase();\n\n    final unreadTotal =\n        widget.conversations.where((c) => c.unreadCount > 0).length;\n    final incomingRequests = widget.incomingRequests.where((req) {\n      if (query.isEmpty) return true;\n      return req.senderName.toLowerCase().contains(query) ||\n          req.senderHandle.toLowerCase().contains(query);\n    }).toList();\n\n    final outgoingPending =\n        widget.conversations.where((c) => c.isPending).where(\n      (c) {\n        if (query.isEmpty) return true;\n        return c.peerName.toLowerCase().contains(query) ||\n            c.peerHandle.toLowerCase().contains(query);\n      },\n    ).toList();\n\n    final requestsTotal = widget.incomingRequests.length +\n        widget.conversations.where((c) => c.isPending).length;\n\n    final List<InboxConversation> filteredConversations =\n        switch (_activeFilter) {\n      InboxFilterTab.all => query.isEmpty\n          ? widget.conversations\n          : widget.conversations.where((c) {\n              return c.peerName.toLowerCase().contains(query) ||\n                  c.peerHandle.toLowerCase().contains(query) ||\n                  c.lastMessageSnippet.toLowerCase().contains(query);\n            }).toList(),\n      InboxFilterTab.unread => widget.conversations.where((c) {\n          if (c.unreadCount <= 0) return false;\n          if (query.isEmpty) return true;\n          return c.peerName.toLowerCase().contains(query) ||\n              c.peerHandle.toLowerCase().contains(query) ||\n              c.lastMessageSnippet.toLowerCase().contains(query);\n        }).toList(),\n      InboxFilterTab.requests => outgoingPending,\n    };\n\n    final heroStops = palette.heroGradientColors.length >= 4\n        ? palette.heroGradientColors.take(4).toList()\n        : const [\n            Color(0xFF78A3AD),\n            Color(0xFF7D78A8),\n            Color(0xFF9790BA),\n            Color(0xFFA9ABB8),\n          ];\n\n    return AnnotatedRegion<SystemUiOverlayStyle>(\n      value: palette.overlayStyle,\n      child: Scaffold(\n        backgroundColor: palette.backgroundColor,\n        body: RefreshIndicator(\n          color: palette.accentColor,\n          backgroundColor: palette.surfaceColor,\n          onRefresh: () {\n            HapticFeedback.selectionClick();\n            return widget.onRefresh?.call() ?? Future<void>.value();\n          },\n          child: CustomScrollView(\n            physics: const AlwaysScrollableScrollPhysics(\n              parent: BouncingScrollPhysics(),\n            ),\n            slivers: [\n              SliverToBoxAdapter(\n                child: Container(\n                  decoration: BoxDecoration(\n                    borderRadius: const BorderRadius.vertical(\n                      bottom: Radius.circular(32),\n                    ),\n                    gradient: LinearGradient(\n                      begin: Alignment.topLeft,\n                      end: Alignment.bottomRight,\n                      colors: heroStops,\n                      stops: const [0.0, 0.36, 0.70, 1.0],\n                    ),\n                  ),\n                  padding: EdgeInsets.fromLTRB(20, topInset + 14, 20, 22),\n                  child: Column(\n                    crossAxisAlignment: CrossAxisAlignment.start,\n                    children: [\n                      Row(\n                        children: [\n                          if (widget.onBack != null ||\n                              Navigator.canPop(context))\n                            _BouncingPressable(\n                              key: const ValueKey('inbox_back_button'),\n                              onTap: () {\n                                if (widget.onBack != null) {\n                                  widget.onBack!();\n                                } else {\n                                  Navigator.maybePop(context);\n                                }\n                              },\n                              scaleFactor: 0.90,\n                              child: Container(\n                                width: 38,\n                                height: 38,\n                                margin: const EdgeInsets.only(right: 10),\n                                decoration: BoxDecoration(\n                                  color: Colors.black.withValues(alpha: 0.20),\n                                  shape: BoxShape.circle,\n                                ),\n                                child: const Icon(\n                                  Icons.arrow_back_ios_new_rounded,\n                                  size: 15,\n                                  color: Colors.white,\n                                ),\n                              ),\n                            ),\n                          Expanded(\n                            child: Container(\n                              height: 40,\n                              padding:\n                                  const EdgeInsets.symmetric(horizontal: 14),\n                              decoration: BoxDecoration(\n                                color: Colors.black.withValues(alpha: 0.22),\n                                borderRadius: BorderRadius.circular(999),\n                              ),\n                              child: Row(\n                                children: [\n                                  Icon(\n                                    Icons.search_rounded,\n                                    size: 18,\n                                    color: Colors.white.withValues(alpha: 0.85),\n                                  ),\n                                  const SizedBox(width: 8),\n                                  Expanded(\n                                    child: TextField(\n                                      controller: _searchController,\n                                      onChanged: (val) =>\n                                          setState(() => _searchQuery = val),\n                                      style: const TextStyle(\n                                        color: Colors.white,\n                                        fontSize: 13.5,\n                                        fontWeight: FontWeight.w500,\n                                      ),\n                                      cursorColor: Colors.white,\n                                      decoration: InputDecoration(\n                                        hintText: widget.searchHint,\n                                        hintStyle: TextStyle(\n                                          color: Colors.white\n                                              .withValues(alpha: 0.68),\n                                          fontSize: 13.5,\n                                        ),\n                                        filled: false,\n                                        fillColor: Colors.transparent,\n                                        border: InputBorder.none,\n                                        enabledBorder: InputBorder.none,\n                                        focusedBorder: InputBorder.none,\n                                        isDense: true,\n                                        contentPadding: EdgeInsets.zero,\n                                      ),\n                                    ),\n                                  ),\n                                  if (_searchQuery.isNotEmpty)\n                                    GestureDetector(\n                                      onTap: () {\n                                        _searchController.clear();\n                                        setState(() => _searchQuery = '');\n                                      },\n                                      child: Icon(\n                                        Icons.close_rounded,\n                                        size: 16,\n                                        color: Colors.white\n                                            .withValues(alpha: 0.75),\n                                      ),\n                                    ),\n                                ],\n                              ),\n                            ),\n                          ),\n                          const SizedBox(width: 12),\n                          _BouncingPressable(\n                            key: const ValueKey('inbox_new_chat_btn'),\n                            onTap: () => _handleCompose(palette),\n                            scaleFactor: 0.90,\n                            child: Container(\n                              width: 38,\n                              height: 38,\n                              decoration: BoxDecoration(\n                                color: Colors.black.withValues(alpha: 0.16),\n                                shape: BoxShape.circle,\n                              ),\n                              child: const Icon(\n                                Icons.edit_outlined,\n                                size: 17,\n                                color: Colors.white,\n                              ),\n                            ),\n                          ),\n                        ],\n                      ),\n                      const SizedBox(height: 22),\n                      Text(\n                        widget.heroTitleLine1,\n                        style: TextStyle(\n                          fontSize: 33,\n                          fontWeight: FontWeight.w700,\n                          color: Colors.white.withValues(alpha: 0.74),\n                          letterSpacing: -1.1,\n                          height: 1.04,\n                        ),\n                      ),\n                      Text(\n                        widget.heroTitleLine2,\n                        style: const TextStyle(\n                          fontSize: 33,\n                          fontWeight: FontWeight.w800,\n                          color: Colors.white,\n                          letterSpacing: -1.1,\n                          height: 1.08,\n                        ),\n                      ),\n                      const SizedBox(height: 20),\n                      SizedBox(\n                        height: 86,\n                        child: ListView.separated(\n                          scrollDirection: Axis.horizontal,\n                          physics: const BouncingScrollPhysics(),\n                          itemCount: widget.conversations.length + 1,\n                          separatorBuilder: (ctx, idx) =>\n                              const SizedBox(width: 14),\n                          itemBuilder: (context, index) {\n                            if (index == 0) {\n                              return _AddContactCircle(\n                                label: widget.addContactLabel,\n                                onTap: () => _handleCompose(palette),\n                              );\n                            }\n                            final conv = widget.conversations[index - 1];\n                            return _BouncingPressable(\n                              onTap: () => _handleConversationTap(conv),\n                              scaleFactor: 0.92,\n                              child: SizedBox(\n                                width: 62,\n                                child: Column(\n                                  mainAxisSize: MainAxisSize.min,\n                                  children: [\n                                    Container(\n                                      width: 58,\n                                      height: 58,\n                                      padding: const EdgeInsets.all(2.2),\n                                      decoration: BoxDecoration(\n                                        shape: BoxShape.circle,\n                                        border: Border.all(\n                                          color: Colors.white\n                                              .withValues(alpha: 0.92),\n                                          width: 2.0,\n                                        ),\n                                      ),\n                                      child: _InboxAvatar(\n                                        avatarUrl: conv.peerAvatarUrl,\n                                        initials: conv.resolvedInitials,\n                                        size: 50,\n                                        gradientColors: conv.peerGradientColors,\n                                      ),\n                                    ),\n                                    const SizedBox(height: 6),\n                                    Text(\n                                      conv.resolvedFirstName,\n                                      maxLines: 1,\n                                      overflow: TextOverflow.ellipsis,\n                                      style: TextStyle(\n                                        fontSize: 12,\n                                        fontWeight: FontWeight.w600,\n                                        color: Colors.white\n                                            .withValues(alpha: 0.92),\n                                      ),\n                                    ),\n                                  ],\n                                ),\n                              ),\n                            );\n                          },\n                        ),\n                      ),\n                    ],\n                  ),\n                ),\n              ),\n              const SliverToBoxAdapter(child: SizedBox(height: 14)),\n              SliverToBoxAdapter(\n                child: SingleChildScrollView(\n                  scrollDirection: Axis.horizontal,\n                  physics: const BouncingScrollPhysics(),\n                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),\n                  child: Row(\n                    children: [\n                      _InboxFilterPill(\n                        key: const ValueKey('inbox_filter_all'),\n                        label: 'All',\n                        selected: _activeFilter == InboxFilterTab.all,\n                        theme: palette,\n                        onTap: () =>\n                            setState(() => _activeFilter = InboxFilterTab.all),\n                      ),\n                      const SizedBox(width: 8),\n                      _InboxFilterPill(\n                        key: const ValueKey('inbox_filter_unread'),\n                        label: 'Unread',\n                        badgeCount: unreadTotal,\n                        selected: _activeFilter == InboxFilterTab.unread,\n                        theme: palette,\n                        onTap: () => setState(\n                          () => _activeFilter = InboxFilterTab.unread,\n                        ),\n                      ),\n                      const SizedBox(width: 8),\n                      _InboxFilterPill(\n                        key: const ValueKey('inbox_filter_requests'),\n                        label: 'Requests',\n                        badgeCount: requestsTotal,\n                        selected: _activeFilter == InboxFilterTab.requests,\n                        theme: palette,\n                        onTap: () => setState(\n                          () => _activeFilter = InboxFilterTab.requests,\n                        ),\n                      ),\n                    ],\n                  ),\n                ),\n              ),\n              if (_activeFilter == InboxFilterTab.requests)\n                if (incomingRequests.isEmpty && outgoingPending.isEmpty)\n                  SliverFillRemaining(\n                    hasScrollBody: false,\n                    child: _InboxEmptyState(\n                      icon: Icons.mark_chat_unread_outlined,\n                      theme: palette,\n                      title: query.isEmpty\n                          ? 'No requests right now'\n                          : 'No matching requests',\n                      subtitle: query.isEmpty\n                          ? 'Incoming connection requests and sent requests appear here.'\n                          : 'Try searching with a different name or handle.',\n                    ),\n                  )\n                else\n                  SliverPadding(\n                    padding: EdgeInsets.fromLTRB(\n                      20,\n                      4,\n                      20,\n                      widget.bottomPadding,\n                    ),\n                    sliver: SliverList(\n                      delegate: SliverChildListDelegate([\n                        if (incomingRequests.isNotEmpty) ...[\n                          Text(\n                            'INCOMING REQUESTS',\n                            style: TextStyle(\n                              fontSize: 11,\n                              fontWeight: FontWeight.w700,\n                              letterSpacing: 0.7,\n                              color: palette.textMuted,\n                            ),\n                          ),\n                          const SizedBox(height: 10),\n                          for (final req in incomingRequests)\n                            _InboxIncomingRequestRow(\n                              request: req,\n                              theme: palette,\n                              onAccept: () {\n                                HapticFeedback.mediumImpact();\n                                widget.onAcceptRequest?.call(req);\n                              },\n                              onDecline: () {\n                                HapticFeedback.selectionClick();\n                                widget.onDeclineRequest?.call(req);\n                              },\n                            ),\n                          const SizedBox(height: 16),\n                        ],\n                        if (outgoingPending.isNotEmpty) ...[\n                          Text(\n                            'SENT REQUESTS',\n                            style: TextStyle(\n                              fontSize: 11,\n                              fontWeight: FontWeight.w700,\n                              letterSpacing: 0.7,\n                              color: palette.textMuted,\n                            ),\n                          ),\n                          const SizedBox(height: 6),\n                          for (final conv in outgoingPending)\n                            _ConversationRow(\n                              conversation: conv,\n                              theme: palette,\n                              onTap: () => _handleConversationTap(conv),\n                            ),\n                        ],\n                      ]),\n                    ),\n                  )\n              else if (widget.isLoading && widget.conversations.isEmpty)\n                SliverFillRemaining(\n                  hasScrollBody: false,\n                  child: Center(\n                    child:\n                        CircularProgressIndicator(color: palette.accentColor),\n                  ),\n                )\n              else if (filteredConversations.isEmpty)\n                SliverFillRemaining(\n                  hasScrollBody: false,\n                  child: _InboxEmptyState(\n                    icon: _activeFilter == InboxFilterTab.unread\n                        ? Icons.done_all_rounded\n                        : Icons.chat_bubble_outline_rounded,\n                    theme: palette,\n                    title: query.isNotEmpty\n                        ? 'No Matching Chats'\n                        : (_activeFilter == InboxFilterTab.unread\n                            ? \"You're all caught up\"\n                            : 'Your next conversation starts with a connection.'),\n                    subtitle: query.isNotEmpty\n                        ? 'Try searching with a different name or handle.'\n                        : (_activeFilter == InboxFilterTab.unread\n                            ? 'No unread conversations right now.'\n                            : 'Discover people who share your interests and start something new.'),\n                    actionLabel:\n                        (query.isEmpty && _activeFilter == InboxFilterTab.all)\n                            ? widget.emptyActionLabel\n                            : null,\n                    onAction:\n                        (query.isEmpty && _activeFilter == InboxFilterTab.all)\n                            ? widget.onDiscoverTap\n                            : null,\n                  ),\n                )\n              else\n                SliverPadding(\n                  padding: EdgeInsets.fromLTRB(\n                    20,\n                    4,\n                    20,\n                    widget.bottomPadding,\n                  ),\n                  sliver: SliverList(\n                    delegate: SliverChildBuilderDelegate(\n                      (context, index) {\n                        final conv = filteredConversations[index];\n                        return _StaggeredEntrance(\n                          delay: Duration(milliseconds: index * 45),\n                          child: _ConversationRow(\n                            conversation: conv,\n                            theme: palette,\n                            onTap: () => _handleConversationTap(conv),\n                          ),\n                        );\n                      },\n                      childCount: filteredConversations.length,\n                    ),\n                  ),\n                ),\n            ],\n          ),\n        ),\n      ),\n    );\n  }\n}\n\nclass _AddContactCircle extends StatelessWidget {\n  const _AddContactCircle({\n    required this.label,\n    required this.onTap,\n  });\n\n  final String label;\n  final VoidCallback onTap;\n\n  @override\n  Widget build(BuildContext context) {\n    return _BouncingPressable(\n      onTap: onTap,\n      scaleFactor: 0.92,\n      child: SizedBox(\n        width: 62,\n        child: Column(\n          mainAxisSize: MainAxisSize.min,\n          children: [\n            SizedBox(\n              width: 58,\n              height: 58,\n              child: CustomPaint(\n                painter: _DashedCirclePainter(\n                  color: Colors.white.withValues(alpha: 0.72),\n                ),\n                child: Container(\n                  margin: const EdgeInsets.all(3),\n                  decoration: BoxDecoration(\n                    color: Colors.black.withValues(alpha: 0.18),\n                    shape: BoxShape.circle,\n                  ),\n                  child: const Icon(\n                    Icons.add_rounded,\n                    color: Colors.white,\n                    size: 24,\n                  ),\n                ),\n              ),\n            ),\n            const SizedBox(height: 6),\n            Text(\n              label,\n              maxLines: 1,\n              overflow: TextOverflow.ellipsis,\n              style: TextStyle(\n                fontSize: 12,\n                fontWeight: FontWeight.w600,\n                color: Colors.white.withValues(alpha: 0.92),\n              ),\n            ),\n          ],\n        ),\n      ),\n    );\n  }\n}\n\nclass _DashedCirclePainter extends CustomPainter {\n  const _DashedCirclePainter({required this.color});\n\n  final Color color;\n\n  @override\n  void paint(Canvas canvas, Size size) {\n    final paint = Paint()\n      ..color = color\n      ..strokeWidth = 1.4\n      ..style = PaintingStyle.stroke;\n\n    final radius = (math.min(size.width, size.height) / 2) - 4;\n    final rect = Rect.fromCircle(\n      center: Offset(size.width / 2, size.height / 2),\n      radius: radius,\n    );\n    const dashCount = 24;\n    const sweep = (2 * math.pi) / dashCount;\n    for (int i = 0; i < dashCount; i++) {\n      canvas.drawArc(rect, i * sweep, sweep * 0.55, false, paint);\n    }\n  }\n\n  @override\n  bool shouldRepaint(covariant _DashedCirclePainter oldDelegate) =>\n      oldDelegate.color != color;\n}\n\nclass _InboxAvatar extends StatelessWidget {\n  const _InboxAvatar({\n    required this.initials,\n    required this.size,\n    required this.gradientColors,\n    this.avatarUrl,\n  });\n\n  final String? avatarUrl;\n  final String initials;\n  final double size;\n  final List<Color> gradientColors;\n\n  @override\n  Widget build(BuildContext context) {\n    final cleanUrl = avatarUrl?.trim() ?? '';\n    final colors = gradientColors.length >= 2\n        ? gradientColors\n        : const [Color(0xFF6B00EB), Color(0xFF0070EB)];\n\n    final fallback = DecoratedBox(\n      decoration: BoxDecoration(\n        shape: BoxShape.circle,\n        gradient: LinearGradient(\n          begin: Alignment.topLeft,\n          end: Alignment.bottomRight,\n          colors: colors,\n        ),\n      ),\n      child: Center(\n        child: Text(\n          initials,\n          style: TextStyle(\n            color: Colors.white,\n            fontSize: size * 0.36,\n            fontWeight: FontWeight.w800,\n            letterSpacing: 0.3,\n          ),\n        ),\n      ),\n    );\n\n    return ClipOval(\n      child: SizedBox(\n        width: size,\n        height: size,\n        child: cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://')\n            ? Image.network(\n                cleanUrl,\n                fit: BoxFit.cover,\n                errorBuilder: (ctx, error, stackTrace) => fallback,\n              )\n            : fallback,\n      ),\n    );\n  }\n}\n\nclass _ConversationRow extends StatelessWidget {\n  const _ConversationRow({\n    required this.conversation,\n    required this.theme,\n    required this.onTap,\n  });\n\n  final InboxConversation conversation;\n  final InboxScreenTheme theme;\n  final VoidCallback onTap;\n\n  @override\n  Widget build(BuildContext context) {\n    final snippetText = conversation.lastMessageSnippet.isNotEmpty\n        ? conversation.lastMessageSnippet\n        : (conversation.messageCount > 0\n            ? '${conversation.messageCount} message${conversation.messageCount > 1 ? \"s\" : \"\"}'\n            : 'Tap to start chatting');\n    final isUnsentSnippet =\n        conversation.isUnsent || snippetText == 'Message unsent';\n    final hasUnread = conversation.unreadCount > 0;\n\n    return _BouncingPressable(\n      onTap: onTap,\n      scaleFactor: 0.985,\n      child: Padding(\n        padding: const EdgeInsets.symmetric(vertical: 12),\n        child: Row(\n          children: [\n            Stack(\n              clipBehavior: Clip.none,\n              children: [\n                _InboxAvatar(\n                  avatarUrl: conversation.peerAvatarUrl,\n                  initials: conversation.resolvedInitials,\n                  size: 52,\n                  gradientColors: conversation.peerGradientColors,\n                ),\n                if (conversation.isOnline)\n                  Positioned(\n                    bottom: 0,\n                    right: 0,\n                    child: Container(\n                      width: 14,\n                      height: 14,\n                      decoration: BoxDecoration(\n                        color: theme.onlineIndicatorColor,\n                        shape: BoxShape.circle,\n                        border: Border.all(\n                          color: theme.backgroundColor,\n                          width: 2.5,\n                        ),\n                      ),\n                    ),\n                  ),\n              ],\n            ),\n            const SizedBox(width: 14),\n            Expanded(\n              child: Column(\n                crossAxisAlignment: CrossAxisAlignment.start,\n                children: [\n                  Row(\n                    children: [\n                      Expanded(\n                        child: Row(\n                          mainAxisSize: MainAxisSize.min,\n                          children: [\n                            Flexible(\n                              child: Text(\n                                conversation.peerName,\n                                maxLines: 1,\n                                overflow: TextOverflow.ellipsis,\n                                style: TextStyle(\n                                  fontSize: 16,\n                                  fontWeight: hasUnread\n                                      ? FontWeight.w800\n                                      : FontWeight.w700,\n                                  color: theme.textPrimary,\n                                  letterSpacing: -0.2,\n                                ),\n                              ),\n                            ),\n                            if (conversation.isVerified)\n                              Padding(\n                                padding: const EdgeInsets.only(left: 5),\n                                child: Icon(\n                                  Icons.verified_rounded,\n                                  color: theme.verifiedBadgeColor,\n                                  size: 14,\n                                ),\n                              ),\n                          ],\n                        ),\n                      ),\n                      const SizedBox(width: 10),\n                      if (hasUnread)\n                        Container(\n                          width: 7,\n                          height: 7,\n                          margin: const EdgeInsets.only(right: 6),\n                          decoration: BoxDecoration(\n                            color: theme.accentColor,\n                            shape: BoxShape.circle,\n                          ),\n                        ),\n                      Text(\n                        conversation.lastActiveTime,\n                        style: TextStyle(\n                          fontSize: 11.5,\n                          fontWeight:\n                              hasUnread ? FontWeight.w700 : FontWeight.w500,\n                          color:\n                              hasUnread ? theme.accentColor : theme.textMuted,\n                        ),\n                      ),\n                    ],\n                  ),\n                  const SizedBox(height: 4),\n                  Row(\n                    children: [\n                      Expanded(\n                        child: Text(\n                          snippetText,\n                          maxLines: 1,\n                          overflow: TextOverflow.ellipsis,\n                          style: TextStyle(\n                            fontSize: 13.5,\n                            fontWeight:\n                                hasUnread ? FontWeight.w600 : FontWeight.w400,\n                            fontStyle: isUnsentSnippet\n                                ? FontStyle.italic\n                                : FontStyle.normal,\n                            color: isUnsentSnippet\n                                ? theme.textMuted\n                                : (hasUnread\n                                    ? theme.textPrimary.withValues(alpha: 0.90)\n                                    : theme.textSecondary),\n                          ),\n                        ),\n                      ),\n                      if (hasUnread)\n                        Container(\n                          key:\n                              ValueKey('inbox_unread_badge_${conversation.id}'),\n                          padding: const EdgeInsets.symmetric(\n                            horizontal: 7,\n                            vertical: 2.5,\n                          ),\n                          margin: const EdgeInsets.only(left: 8),\n                          decoration: BoxDecoration(\n                            color: theme.accentColor,\n                            borderRadius: BorderRadius.circular(999),\n                          ),\n                          child: Text(\n                            '${conversation.unreadCount}',\n                            style: TextStyle(\n                              color: theme.accentForegroundColor,\n                              fontSize: 11,\n                              fontWeight: FontWeight.w900,\n                            ),\n                          ),\n                        ),\n                    ],\n                  ),\n                ],\n              ),\n            ),\n          ],\n        ),\n      ),\n    );\n  }\n}\n\nclass _InboxFilterPill extends StatelessWidget {\n  const _InboxFilterPill({\n    super.key,\n    required this.label,\n    required this.selected,\n    required this.theme,\n    required this.onTap,\n    this.badgeCount = 0,\n  });\n\n  final String label;\n  final bool selected;\n  final InboxScreenTheme theme;\n  final VoidCallback onTap;\n  final int badgeCount;\n\n  @override\n  Widget build(BuildContext context) {\n    return _BouncingPressable(\n      onTap: () {\n        HapticFeedback.selectionClick();\n        onTap();\n      },\n      scaleFactor: 0.94,\n      child: AnimatedContainer(\n        duration: const Duration(milliseconds: 180),\n        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),\n        decoration: BoxDecoration(\n          color: selected ? theme.accentColor : theme.surfaceColor,\n          borderRadius: BorderRadius.circular(999),\n          border: Border.all(\n            color: selected ? theme.accentColor : theme.borderColor,\n          ),\n        ),\n        child: Row(\n          mainAxisSize: MainAxisSize.min,\n          children: [\n            Text(\n              label,\n              style: TextStyle(\n                fontSize: 12.5,\n                fontWeight: FontWeight.w700,\n                color: selected\n                    ? theme.accentForegroundColor\n                    : theme.textPrimary.withValues(alpha: 0.85),\n              ),\n            ),\n            if (badgeCount > 0) ...[\n              const SizedBox(width: 6),\n              Container(\n                padding:\n                    const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),\n                decoration: BoxDecoration(\n                  color: selected\n                      ? theme.accentForegroundColor.withValues(alpha: 0.16)\n                      : theme.textPrimary.withValues(alpha: 0.10),\n                  borderRadius: BorderRadius.circular(999),\n                ),\n                child: Text(\n                  '$badgeCount',\n                  style: TextStyle(\n                    fontSize: 10.5,\n                    fontWeight: FontWeight.w800,\n                    color: selected\n                        ? theme.accentForegroundColor\n                        : theme.accentColor,\n                  ),\n                ),\n              ),\n            ],\n          ],\n        ),\n      ),\n    );\n  }\n}\n\nclass _InboxIncomingRequestRow extends StatelessWidget {\n  const _InboxIncomingRequestRow({\n    required this.request,\n    required this.theme,\n    required this.onAccept,\n    required this.onDecline,\n  });\n\n  final InboxRequestItem request;\n  final InboxScreenTheme theme;\n  final VoidCallback onAccept;\n  final VoidCallback onDecline;\n\n  @override\n  Widget build(BuildContext context) {\n    final initial = request.senderName.trim().isNotEmpty\n        ? request.senderName.trim()[0].toUpperCase()\n        : '?';\n    return Container(\n      margin: const EdgeInsets.only(bottom: 10),\n      padding: const EdgeInsets.all(12),\n      decoration: BoxDecoration(\n        color: theme.surfaceColor,\n        borderRadius: BorderRadius.circular(20),\n        border: Border.all(color: theme.borderColor),\n      ),\n      child: Row(\n        children: [\n          _InboxAvatar(\n            avatarUrl: request.senderAvatarUrl,\n            initials: initial,\n            size: 46,\n            gradientColors: request.senderGradientColors,\n          ),\n          const SizedBox(width: 12),\n          Expanded(\n            child: Column(\n              crossAxisAlignment: CrossAxisAlignment.start,\n              children: [\n                Text(\n                  request.senderName,\n                  maxLines: 1,\n                  overflow: TextOverflow.ellipsis,\n                  style: TextStyle(\n                    fontSize: 15,\n                    fontWeight: FontWeight.w700,\n                    color: theme.textPrimary,\n                  ),\n                ),\n                const SizedBox(height: 2),\n                Text(\n                  request.kind == 'meet_up' && request.spotName != null\n                      ? 'Meet Up at ${request.spotName}'\n                      : '${request.senderHandle} · Wants to connect',\n                  maxLines: 1,\n                  overflow: TextOverflow.ellipsis,\n                  style: TextStyle(\n                    fontSize: 12,\n                    color: theme.textSecondary,\n                  ),\n                ),\n              ],\n            ),\n          ),\n          const SizedBox(width: 8),\n          _BouncingPressable(\n            onTap: onDecline,\n            child: Container(\n              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),\n              decoration: BoxDecoration(\n                color: theme.surfaceElevatedColor,\n                borderRadius: BorderRadius.circular(999),\n              ),\n              child: Text(\n                'Decline',\n                style: TextStyle(\n                  fontSize: 11.5,\n                  fontWeight: FontWeight.w600,\n                  color: theme.textPrimary.withValues(alpha: 0.78),\n                ),\n              ),\n            ),\n          ),\n          const SizedBox(width: 6),\n          _BouncingPressable(\n            onTap: onAccept,\n            child: Container(\n              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),\n              decoration: BoxDecoration(\n                color: theme.accentColor,\n                borderRadius: BorderRadius.circular(999),\n              ),\n              child: Text(\n                'Accept',\n                style: TextStyle(\n                  fontSize: 11.5,\n                  fontWeight: FontWeight.w800,\n                  color: theme.accentForegroundColor,\n                ),\n              ),\n            ),\n          ),\n        ],\n      ),\n    );\n  }\n}\n\nclass _InboxEmptyState extends StatelessWidget {\n  const _InboxEmptyState({\n    required this.icon,\n    required this.title,\n    required this.subtitle,\n    required this.theme,\n    this.actionLabel,\n    this.onAction,\n  });\n\n  final IconData icon;\n  final String title;\n  final String subtitle;\n  final InboxScreenTheme theme;\n  final String? actionLabel;\n  final VoidCallback? onAction;\n\n  @override\n  Widget build(BuildContext context) {\n    return Center(\n      child: Padding(\n        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),\n        child: Column(\n          mainAxisSize: MainAxisSize.min,\n          children: [\n            Container(\n              width: 64,\n              height: 64,\n              decoration: BoxDecoration(\n                color: theme.surfaceColor,\n                shape: BoxShape.circle,\n                border: Border.all(color: theme.borderColor),\n              ),\n              child: Icon(\n                icon,\n                color: theme.accentColor,\n                size: 28,\n              ),\n            ),\n            const SizedBox(height: 16),\n            Text(\n              title,\n              textAlign: TextAlign.center,\n              style: TextStyle(\n                fontSize: 17.5,\n                fontWeight: FontWeight.w700,\n                color: theme.textPrimary,\n              ),\n            ),\n            const SizedBox(height: 6),\n            Text(\n              subtitle,\n              textAlign: TextAlign.center,\n              style: TextStyle(\n                fontSize: 13,\n                color: theme.textSecondary,\n                height: 1.4,\n              ),\n            ),\n            if (actionLabel != null && onAction != null) ...[\n              const SizedBox(height: 18),\n              _BouncingPressable(\n                onTap: onAction!,\n                child: Container(\n                  padding: const EdgeInsets.symmetric(\n                    horizontal: 20,\n                    vertical: 11,\n                  ),\n                  decoration: BoxDecoration(\n                    color: theme.accentColor,\n                    borderRadius: BorderRadius.circular(999),\n                  ),\n                  child: Text(\n                    actionLabel!,\n                    style: TextStyle(\n                      fontSize: 13.5,\n                      fontWeight: FontWeight.w800,\n                      color: theme.accentForegroundColor,\n                    ),\n                  ),\n                ),\n              ),\n            ],\n          ],\n        ),\n      ),\n    );\n  }\n}\n\nclass _StaggeredEntrance extends StatelessWidget {\n  const _StaggeredEntrance({\n    required this.child,\n    this.delay = Duration.zero,\n  });\n\n  final Widget child;\n  final Duration delay;\n\n  @override\n  Widget build(BuildContext context) {\n    return TweenAnimationBuilder<double>(\n      tween: Tween<double>(begin: 0, end: 1),\n      duration:\n          Duration(milliseconds: 240 + delay.inMilliseconds.clamp(0, 360)),\n      curve: Curves.easeOutCubic,\n      builder: (_, value, builtChild) {\n        return Opacity(\n          opacity: value,\n          child: Transform.translate(\n            offset: Offset(0, (1 - value) * 10),\n            child: builtChild,\n          ),\n        );\n      },\n      child: child,\n    );\n  }\n}\n\nclass _BouncingPressable extends StatefulWidget {\n  const _BouncingPressable({\n    super.key,\n    required this.child,\n    required this.onTap,\n    this.scaleFactor = 0.94,\n  });\n\n  final Widget child;\n  final VoidCallback onTap;\n  final double scaleFactor;\n\n  @override\n  State<_BouncingPressable> createState() => _BouncingPressableState();\n}\n\nclass _BouncingPressableState extends State<_BouncingPressable>\n    with SingleTickerProviderStateMixin {\n  late final AnimationController _controller;\n  late final Animation<double> _scale;\n\n  @override\n  void initState() {\n    super.initState();\n    _controller = AnimationController(\n      vsync: this,\n      duration: const Duration(milliseconds: 130),\n      reverseDuration: const Duration(milliseconds: 150),\n    );\n    _scale = Tween<double>(begin: 1.0, end: widget.scaleFactor).animate(\n      CurvedAnimation(\n        parent: _controller,\n        curve: Curves.easeInOutCubic,\n        reverseCurve: Curves.easeOutBack,\n      ),\n    );\n  }\n\n  @override\n  void dispose() {\n    _controller.dispose();\n    super.dispose();\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return MouseRegion(\n      cursor: SystemMouseCursors.click,\n      child: GestureDetector(\n        behavior: HitTestBehavior.opaque,\n        onTapDown: (_) {\n          if (!MediaQuery.disableAnimationsOf(context)) {\n            _controller.forward();\n          }\n        },\n        onTapUp: (_) {\n          if (_controller.value > 0) _controller.reverse();\n        },\n        onTapCancel: () {\n          if (_controller.value > 0) _controller.reverse();\n        },\n        onTap: () {\n          HapticFeedback.lightImpact();\n          widget.onTap();\n        },\n        child: ScaleTransition(\n          scale: _scale,\n          child: widget.child,\n        ),\n      ),\n    );\n  }\n}";
 
-import 'package:flutter/material.dart';
-
-/// 4-Color Harmonious Ambient Flow background modeled on Marple / Eucalipto /
-/// Ocean Blue perceptual 4-stop ramps (\`deep -> mid -> glow -> airyMist\`)
-/// floating over a deep obsidian canvas with zero muddy grey midpoints.
-class BentoMeshAuraBackground extends StatelessWidget {
-  const BentoMeshAuraBackground({
-    super.key,
-    this.ramp4,
-    this.primaryGlow = const Color(0xFF7B4DFF),
-    this.secondaryGlow = const Color(0xFF3E2CE8),
-    this.baseColor = const Color(0xFF060710),
-  });
-
-  /// Curated reference 4-color ramps for direct use or inspiration.
-  static const List<Color> marpleRamp = [
-    Color(0xFFCA2851),
-    Color(0xFFFF6766),
-    Color(0xFFFFB173),
-    Color(0xFFFFE3B3),
-  ];
-
-  static const List<Color> eucaliptoRamp = [
-    Color(0xFF233B32),
-    Color(0xFF4C7A66),
-    Color(0xFF8FBBA6),
-    Color(0xFFDDEEE3),
-  ];
-
-  static const List<Color> oceanBlueRamp = [
-    Color(0xFF03045E),
-    Color(0xFF0277B6),
-    Color(0xFF48CBE4),
-    Color(0xFFCBF0F8),
-  ];
-
-  /// Optional 4-stop harmonious ramp \`[deep, mid, glow, mist]\`.
-  final List<Color>? ramp4;
-  final Color primaryGlow;
-  final Color secondaryGlow;
-  final Color baseColor;
-
-  List<Color> _resolvedRamp() {
-    if (ramp4 != null && ramp4!.length >= 4) {
-      return ramp4!.take(4).toList();
-    }
-    final hsl = HSLColor.fromColor(primaryGlow);
-    final h = hsl.hue;
-    final s = hsl.saturation.clamp(0.45, 0.88);
-    return [
-      HSLColor.fromAHSL(
-        1.0,
-        (h - 8) % 360,
-        (s * 0.95).clamp(0.36, 0.86),
-        0.22,
-      ).toColor(),
-      HSLColor.fromAHSL(1.0, h, s, 0.44).toColor(),
-      HSLColor.fromAHSL(
-        1.0,
-        (h + 14) % 360,
-        (s * 0.90).clamp(0.40, 0.85),
-        0.66,
-      ).toColor(),
-      HSLColor.fromAHSL(
-        1.0,
-        (h + 22) % 360,
-        (s * 0.72).clamp(0.30, 0.78),
-        0.88,
-      ).toColor(),
-    ];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final stops = _resolvedRamp();
-
-    return RepaintBoundary(
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Deep obsidian floor
-          ColoredBox(color: baseColor),
-
-          // Smooth 4-stop atmospheric flow (Deep -> Mid -> Glow -> Airy Mist)
-          ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 48, sigmaY: 48),
-            child: CustomPaint(
-              painter: _FourColorAmbientPainter(
-                c1Deep: stops[0],
-                c2Mid: stops[1],
-                c3Glow: stops[2],
-                c4Mist: stops[3],
-              ),
-            ),
-          ),
-
-          // Subtle top-right contrast scrim so white typography stays razor-sharp
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [
-                  baseColor.withValues(alpha: 0.58),
-                  Colors.transparent,
-                  baseColor.withValues(alpha: 0.24),
-                ],
-                stops: const [0.0, 0.48, 1.0],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FourColorAmbientPainter extends CustomPainter {
-  const _FourColorAmbientPainter({
-    required this.c1Deep,
-    required this.c2Mid,
-    required this.c3Glow,
-    required this.c4Mist,
-  });
-
-  final Color c1Deep;
-  final Color c2Mid;
-  final Color c3Glow;
-  final Color c4Mist;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // 1. Broad diagonal 4-color harmonic base ribbon (Deep -> Mid -> Glow -> Mist)
-    final ribbonPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          c1Deep.withValues(alpha: 0.70),
-          c2Mid.withValues(alpha: 0.42),
-          c3Glow.withValues(alpha: 0.24),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.34, 0.68, 1.0],
-      ).createShader(Rect.fromLTWH(0, 0, w, h));
-    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), ribbonPaint);
-
-    // 2. Luminous left-edge light-leak beam (c4Mist -> c3Glow -> c2Mid)
-    final leftBeamRect = Rect.fromLTWH(
-      -w * 0.16,
-      -h * 0.04,
-      w * 0.46,
-      h * 0.92,
-    );
-    final leftBeamPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [
-          c4Mist.withValues(alpha: 0.58),
-          c3Glow.withValues(alpha: 0.52),
-          c2Mid.withValues(alpha: 0.28),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.32, 0.66, 1.0],
-      ).createShader(leftBeamRect);
-    canvas.drawOval(leftBeamRect, leftBeamPaint);
-
-    // 3. Soft lower-center airy mist bloom (c4Mist -> c3Glow -> c1Deep)
-    final lowerBloomCenter = Offset(w * 0.38, h * 0.92);
-    final lowerBloomPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          c4Mist.withValues(alpha: 0.48),
-          c3Glow.withValues(alpha: 0.40),
-          c2Mid.withValues(alpha: 0.22),
-          c1Deep.withValues(alpha: 0.12),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.28, 0.54, 0.78, 1.0],
-      ).createShader(
-        Rect.fromCircle(center: lowerBloomCenter, radius: w * 0.85),
-      );
-    canvas.drawCircle(lowerBloomCenter, w * 0.85, lowerBloomPaint);
-
-    // 4. Lower-right subtle midtone plume for visual depth
-    final rightPlumeCenter = Offset(w * 0.90, h * 0.78);
-    final rightPlumePaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          c2Mid.withValues(alpha: 0.36),
-          c1Deep.withValues(alpha: 0.18),
-          Colors.transparent,
-        ],
-        stops: const [0.0, 0.55, 1.0],
-      ).createShader(
-        Rect.fromCircle(center: rightPlumeCenter, radius: w * 0.52),
-      );
-    canvas.drawCircle(rightPlumeCenter, w * 0.52, rightPlumePaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _FourColorAmbientPainter oldDelegate) =>
-      oldDelegate.c1Deep != c1Deep ||
-      oldDelegate.c2Mid != c2Mid ||
-      oldDelegate.c3Glow != c3Glow ||
-      oldDelegate.c4Mist != c4Mist;
-}`;
-
-const BENTO_MESH_AURA_DEMO_SOURCE = `import 'package:flutter/material.dart';
-
-import '../widgets/bento_mesh_aura_background.dart';
-
-class AuraRampPreset {
-  const AuraRampPreset({
-    required this.id,
-    required this.label,
-    required this.subtitle,
-    this.ramp4,
-    this.primaryGlow = const Color(0xFF7B4DFF),
-  });
-
-  final String id;
-  final String label;
-  final String subtitle;
-  final List<Color>? ramp4;
-  final Color primaryGlow;
-}
-
-class BentoMeshAuraDemo extends StatefulWidget {
-  const BentoMeshAuraDemo({super.key, this.initialLightMode = false});
-
-  final bool initialLightMode;
-
-  @override
-  State<BentoMeshAuraDemo> createState() => _BentoMeshAuraDemoState();
-}
-
-class _BentoMeshAuraDemoState extends State<BentoMeshAuraDemo> {
-  static const List<AuraRampPreset> presets = [
-    AuraRampPreset(
-      id: 'ocean',
-      label: 'Ocean Blue',
-      subtitle: 'Deep abyssal navy to glacial cyan mist',
-      ramp4: BentoMeshAuraBackground.oceanBlueRamp,
-    ),
-    AuraRampPreset(
-      id: 'violet',
-      label: 'Violet HSL',
-      subtitle: 'Auto-derived 4-stop ramp from primaryGlow',
-      primaryGlow: Color(0xFF7B4DFF),
-    ),
-    AuraRampPreset(
-      id: 'marple',
-      label: 'Marple',
-      subtitle: 'Crimson coral into warm amber mist',
-      ramp4: BentoMeshAuraBackground.marpleRamp,
-    ),
-    AuraRampPreset(
-      id: 'eucalipto',
-      label: 'Eucalipto',
-      subtitle: 'Botanical moss to pale eucalyptus mist',
-      ramp4: BentoMeshAuraBackground.eucaliptoRamp,
-    ),
-  ];
-
-  int _selectedIndex = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final active = presets[_selectedIndex];
-    final isLight = widget.initialLightMode;
-    final baseColor =
-        isLight ? const Color(0xFFF3F6FB) : const Color(0xFF060710);
-    final foreground = isLight ? const Color(0xFF0D1726) : Colors.white;
-    final mutedForeground = isLight
-        ? const Color(0xFF425160)
-        : Colors.white.withValues(alpha: 0.76);
-    final cardSurface = isLight
-        ? Colors.white.withValues(alpha: 0.78)
-        : Colors.black.withValues(alpha: 0.34);
-    final borderColor = isLight
-        ? const Color(0xFF0D1726).withValues(alpha: 0.14)
-        : Colors.white.withValues(alpha: 0.16);
-
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          BentoMeshAuraBackground(
-            ramp4: active.ramp4,
-            primaryGlow: active.primaryGlow,
-            baseColor: baseColor,
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'BENTO MESH AURA',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 1.8,
-                          color: mutedForeground,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: cardSurface,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: borderColor),
-                        ),
-                        child: Text(
-                          active.label,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: foreground,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: cardSurface,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: borderColor),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          active.label,
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.4,
-                            color: foreground,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          active.subtitle,
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1.45,
-                            color: mutedForeground,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: List.generate(presets.length, (index) {
-                            final preset = presets[index];
-                            final selected = index == _selectedIndex;
-                            return ChoiceChip(
-                              label: Text(preset.label),
-                              selected: selected,
-                              onSelected: (_) {
-                                setState(() => _selectedIndex = index);
-                              },
-                            );
-                          }),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}`;
+const INBOX_SCREEN_DEMO_SOURCE = "import 'package:flutter/material.dart';\n\nimport '../widgets/inbox_screen.dart';\n\n/// Interactive demo showcasing [InboxScreen] with live search, filter pills,\n/// incoming request acceptance/decline, and a compose sheet.\nclass InboxScreenDemo extends StatefulWidget {\n  const InboxScreenDemo({super.key, this.initialLightMode = false});\n\n  final bool initialLightMode;\n\n  @override\n  State<InboxScreenDemo> createState() => _InboxScreenDemoState();\n}\n\nclass _InboxScreenDemoState extends State<InboxScreenDemo> {\n  final List<InboxConversation> _conversations = [\n    const InboxConversation(\n      id: 'conv_aryan',\n      peerId: 'usr_aryan',\n      peerName: 'Aryan Kumar',\n      peerHandle: '@aryan',\n      peerGradientColors: [Color(0xFF03045E), Color(0xFF0277B6)],\n      lastMessageSnippet: 'Pushed the new Inbox Screen hero gradient.',\n      lastActiveTime: '2m',\n      unreadCount: 2,\n      messageCount: 14,\n      isOnline: true,\n      isVerified: true,\n    ),\n    const InboxConversation(\n      id: 'conv_maya',\n      peerId: 'usr_maya',\n      peerName: 'Maya Lin',\n      peerHandle: '@mayalin',\n      peerGradientColors: [Color(0xFFCA2851), Color(0xFFFF6766)],\n      lastMessageSnippet: 'Are we still testing the shader card tonight?',\n      lastActiveTime: '18m',\n      unreadCount: 1,\n      messageCount: 8,\n      isOnline: true,\n    ),\n    const InboxConversation(\n      id: 'conv_devon',\n      peerId: 'usr_devon',\n      peerName: 'Devon Brooks',\n      peerHandle: '@devonb',\n      peerGradientColors: [Color(0xFF233B32), Color(0xFF4C7A66)],\n      lastMessageSnippet: 'Message unsent',\n      lastActiveTime: '1h',\n      isUnsent: true,\n    ),\n    const InboxConversation(\n      id: 'conv_sana',\n      peerId: 'usr_sana',\n      peerName: 'Sana Patel',\n      peerHandle: '@sanapatel',\n      peerGradientColors: [Color(0xFF6B00EB), Color(0xFF0070EB)],\n      lastMessageSnippet: 'Sent the Figma frame specs over.',\n      lastActiveTime: 'Yesterday',\n      isOnline: false,\n    ),\n    const InboxConversation(\n      id: 'pending_kiran',\n      peerId: 'usr_kiran',\n      peerName: 'Kiran Rao',\n      peerHandle: '@kiranrao',\n      peerGradientColors: [Color(0xFF7B4DFF), Color(0xFF48CBE4)],\n      lastMessageSnippet: 'Requested · Waiting for them to accept',\n      lastActiveTime: 'Pending',\n      isPending: true,\n    ),\n  ];\n\n  final List<InboxRequestItem> _requests = [\n    const InboxRequestItem(\n      id: 'req_1',\n      senderId: 'usr_elena',\n      senderName: 'Elena Vance',\n      senderHandle: '@elenavance',\n      kind: 'meet_up',\n      spotName: 'Blue Bottle Studio',\n      senderGradientColors: [Color(0xFF0277B6), Color(0xFF48CBE4)],\n    ),\n    const InboxRequestItem(\n      id: 'req_2',\n      senderId: 'usr_noah',\n      senderName: 'Noah Alvarez',\n      senderHandle: '@noahalvarez',\n      senderGradientColors: [Color(0xFF6B00EB), Color(0xFFCA2851)],\n    ),\n  ];\n\n  final List<InboxContact> _contacts = const [\n    InboxContact(\n      id: 'usr_tara',\n      displayName: 'Tara Menon',\n      username: 'taramenon',\n      gradientColors: [Color(0xFF233B32), Color(0xFF8FBBA6)],\n    ),\n    InboxContact(\n      id: 'usr_leo',\n      displayName: 'Leo Hart',\n      username: 'leohart',\n      gradientColors: [Color(0xFF03045E), Color(0xFF48CBE4)],\n    ),\n  ];\n\n  void _showFeedback(String message) {\n    ScaffoldMessenger.of(context)\n      ..hideCurrentSnackBar()\n      ..showSnackBar(\n        SnackBar(\n          behavior: SnackBarBehavior.floating,\n          content: Text(message),\n        ),\n      );\n  }\n\n  void _acceptRequest(InboxRequestItem req) {\n    setState(() {\n      _requests.removeWhere((item) => item.id == req.id);\n      _conversations.insert(\n        0,\n        InboxConversation(\n          id: 'connected_${req.senderId}',\n          peerId: req.senderId,\n          peerName: req.senderName,\n          peerHandle: req.senderHandle,\n          peerGradientColors: req.senderGradientColors,\n          lastMessageSnippet: 'Connected · Say hi',\n          lastActiveTime: 'Just now',\n          isOnline: true,\n        ),\n      );\n    });\n    _showFeedback('Accepted ${req.senderName}');\n  }\n\n  void _declineRequest(InboxRequestItem req) {\n    setState(() {\n      _requests.removeWhere((item) => item.id == req.id);\n    });\n    _showFeedback('Declined request from ${req.senderName}');\n  }\n\n  void _startChat(InboxContact contact) {\n    final existingIdx =\n        _conversations.indexWhere((c) => c.peerId == contact.id);\n    setState(() {\n      if (existingIdx == -1) {\n        _conversations.insert(\n          0,\n          InboxConversation(\n            id: 'chat_${contact.id}',\n            peerId: contact.id,\n            peerName: contact.displayName,\n            peerHandle: '@${contact.username}',\n            peerGradientColors: contact.gradientColors,\n            lastMessageSnippet: 'New conversation started',\n            lastActiveTime: 'Now',\n            isOnline: true,\n          ),\n        );\n      }\n    });\n    _showFeedback('Opened chat with ${contact.displayName}');\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    final theme = widget.initialLightMode\n        ? InboxScreenTheme.light()\n        : InboxScreenTheme.obsidian();\n\n    final screen = InboxScreen(\n      conversations: _conversations,\n      incomingRequests: _requests,\n      contacts: _contacts,\n      theme: theme,\n      bottomPadding: 36,\n      onBack: () => _showFeedback('Back navigation tapped'),\n      onRefresh: () => Future<void>.delayed(const Duration(milliseconds: 500)),\n      onConversationTap: (conv) {\n        setState(() {\n          final index = _conversations.indexWhere((c) => c.id == conv.id);\n          if (index != -1 && conv.unreadCount > 0) {\n            _conversations[index] = InboxConversation(\n              id: conv.id,\n              peerId: conv.peerId,\n              peerName: conv.peerName,\n              peerHandle: conv.peerHandle,\n              peerGradientColors: conv.peerGradientColors,\n              lastMessageSnippet: conv.lastMessageSnippet,\n              lastActiveTime: conv.lastActiveTime,\n              isOnline: conv.isOnline,\n              isVerified: conv.isVerified,\n              isUnsent: conv.isUnsent,\n              messageCount: conv.messageCount,\n            );\n          }\n        });\n        _showFeedback('Opened thread with ${conv.peerName}');\n      },\n      onStartChat: _startChat,\n      onAcceptRequest: _acceptRequest,\n      onDeclineRequest: _declineRequest,\n      onDiscoverTap: () => _showFeedback('Explore connections tapped'),\n    );\n\n    return LayoutBuilder(\n      builder: (context, constraints) {\n        if (constraints.maxWidth <= 520) {\n          return screen;\n        }\n        return ColoredBox(\n          color: widget.initialLightMode\n              ? const Color(0xFFECEFF4)\n              : const Color(0xFF0A0C12),\n          child: Center(\n            child: Container(\n              width: 412,\n              margin: const EdgeInsets.symmetric(vertical: 20),\n              decoration: BoxDecoration(\n                borderRadius: BorderRadius.circular(32),\n                border: Border.all(\n                  color: widget.initialLightMode\n                      ? const Color(0xFFD6DBE6)\n                      : const Color(0xFF232530),\n                ),\n                boxShadow: [\n                  BoxShadow(\n                    color: Colors.black.withValues(\n                      alpha: widget.initialLightMode ? 0.10 : 0.48,\n                    ),\n                    blurRadius: 36,\n                    offset: const Offset(0, 18),\n                  ),\n                ],\n              ),\n              clipBehavior: Clip.antiAlias,\n              child: screen,\n            ),\n          ),\n        );\n      },\n    );\n  }\n}";
 
 export const componentRegistry: FlutterComponent[] = [
   {
-    slug: 'bento-mesh-aura-background',
-    name: 'Bento Mesh Aura Background',
+    slug: 'inbox-screen',
+    name: 'Inbox Screen',
     summary:
-      '4-color perceptual ambient flow background built with CustomPainter, ImageFilter.blur, and a directional contrast scrim.',
+      'Reusable obsidian & gradient Messages screen with connected-people strip, search, All/Unread/Requests pills, and staggered conversation rows.',
     description:
-      'Renders a layered 4-stop ambient background (deep -> mid -> glow -> airy mist) over an obsidian or custom baseColor using CustomPainter, a 48px Gaussian ImageFilter.blur inside a RepaintBoundary, and a top-right scrim for crisp foreground typography. Includes marpleRamp, eucaliptoRamp, and oceanBlueRamp presets or derives a 4-stop HSL ramp from primaryGlow.',
-    category: 'background-effects',
-    tags: ['CustomPainter', 'ImageFilter', 'Gradients', 'HSLColor', 'Zero Dependencies'],
+      'A standalone, zero-dependency Inbox UI screen featuring a rounded 4-color gradient hero header with live search, dashed-circle compose strip, All/Unread/Requests filter tabs, incoming & outgoing connection request controls, pull-to-refresh, and spring-scale conversation rows.',
+    category: 'screens',
+    subcategory: 'Inbox UI',
+    tags: [
+      'inbox',
+      'inbox ui',
+      'screens',
+      'messaging',
+      'chat list',
+      'requests',
+      'customscrollview',
+    ],
     author: {
       name: 'Aryan Kumar',
       handle: '@aryankumar06',
@@ -423,23 +38,23 @@ export const componentRegistry: FlutterComponent[] = [
     dependencies: [],
     files: [
       {
-        fileName: 'bento_mesh_aura_background.dart',
+        fileName: 'inbox_screen.dart',
         language: 'dart',
-        code: BENTO_MESH_AURA_SOURCE,
+        code: INBOX_SCREEN_SOURCE,
       },
       {
-        fileName: 'bento_mesh_aura_demo.dart',
+        fileName: 'inbox_screen_demo.dart',
         language: 'dart',
-        code: BENTO_MESH_AURA_DEMO_SOURCE,
+        code: INBOX_SCREEN_DEMO_SOURCE,
       },
     ],
     aiPrompt:
-      'Implement BentoMeshAuraBackground in Flutter (SDK >=3.27.0, Dart >=3.6.0) using only dart:ui and package:flutter/material.dart with zero external packages. Define BentoMeshAuraBackground as a StatelessWidget accepting optional List<Color>? ramp4, primaryGlow (default Color(0xFF7B4DFF)), secondaryGlow (default Color(0xFF3E2CE8)), and baseColor (default Color(0xFF060710)), plus static const 4-stop presets marpleRamp, eucaliptoRamp, and oceanBlueRamp. When ramp4 is omitted or has fewer than 4 colors, compute a 4-stop HSL ramp from primaryGlow. Wrap a Stack(fit: StackFit.expand) in a RepaintBoundary containing ColoredBox(color: baseColor), an ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 48, sigmaY: 48)) wrapping a CustomPaint(_FourColorAmbientPainter) that draws a diagonal linear ribbon, a left-edge oval light-leak beam, a lower-center radial mist bloom, and a lower-right radial plume using Color.withValues(alpha: ...), followed by a top-right-to-bottom-left contrast DecoratedBox scrim.',
+      'Implement InboxScreen in Flutter (SDK >=3.27.0, Dart >=3.6.0) using only dart:math, package:flutter/material.dart, and package:flutter/services.dart with zero external packages. Provide immutable InboxConversation, InboxRequestItem, InboxContact, InboxScreenTheme (with InboxScreenTheme.obsidian() #050608/#151618/#232429/#D7FF64 defaults and InboxScreenTheme.light()), and InboxFilterTab (all, unread, requests). Render a RefreshIndicator wrapping a CustomScrollView with: (1) a 4-color LinearGradient rounded bottom hero header (radius 32) containing optional back button, pill Search TextField, compose button opening a Start a Conversation bottom sheet, two-line editorial headline ("Let\'s Stay" / "Connected"), and horizontal connected-people strip led by a 24-arc _DashedCirclePainter Add button; (2) horizontally scrollable All, Unread, and Requests filter pills with count badges; (3) incoming accept/decline request cards and pending outgoing rows under Requests; and (4) staggered conversation rows with online dot, verified tick badge, unread count pill, italic unsent snippet state, and built-in _BouncingPressable spring feedback.',
     installNotes:
-      'Copy bento_mesh_aura_background.dart into lib/widgets/ and wrap it inside a Stack behind your foreground layout. No pub.dev packages, custom fonts, assets, or shader files are required.',
+      'Copy inbox_screen.dart into lib/screens/ (or lib/widgets/) and pass InboxConversation, InboxRequestItem, and InboxContact lists with callbacks. No Firebase, Riverpod, router, or external pub.dev packages are required.',
     publishedAt: '2026-12-04',
     previewUrl: '/flutter-preview/index.html',
-    previewImage: '/previews/bento-mesh-aura-background.png',
+    previewImage: '/previews/inbox-screen.png',
     featured: true,
   },
 ];
@@ -470,10 +85,12 @@ export function getRelatedComponents(component: FlutterComponent): FlutterCompon
 export function filterComponents({
   query = '',
   category = 'all',
+  subcategory,
   sort = 'newest',
 }: {
   query?: string;
   category?: ComponentCategoryId | 'all';
+  subcategory?: string;
   sort?: ExploreSortOption;
 }): FlutterComponent[] {
   const normalized = query.trim().toLowerCase();
@@ -481,9 +98,23 @@ export function filterComponents({
   const filtered = componentRegistry.filter((item) => {
     const matchesCategory = category === 'all' || item.category === category;
     if (!matchesCategory) return false;
+
+    const matchesSubcategory =
+      !subcategory ||
+      (item.subcategory ?? '').toLowerCase() === subcategory.trim().toLowerCase();
+    if (!matchesSubcategory) return false;
+
     if (!normalized) return true;
 
-    const haystack = [item.name, item.summary, item.description, item.author.name, ...item.tags]
+    const haystack = [
+      item.name,
+      item.summary,
+      item.description,
+      item.category,
+      item.subcategory ?? '',
+      item.author.name,
+      ...item.tags,
+    ]
       .join(' ')
       .toLowerCase();
     return haystack.includes(normalized);

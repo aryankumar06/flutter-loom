@@ -36,7 +36,9 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
   const [previewMode, setPreviewMode] = useState<PreviewMode>(
     component.previewUrl ? 'live' : 'screenshot'
   );
-  const [device, setDevice] = useState<PreviewDevice>('desktop');
+  const [device, setDevice] = useState<PreviewDevice>(
+    component.category === 'screens' ? 'mobile' : 'desktop'
+  );
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeFileIndex, setActiveFileIndex] = useState(0);
   const [copiedCode, setCopiedCode] = useState(false);
@@ -140,7 +142,7 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
               aria-label="Toggle preview theme"
             >
               {previewTheme === 'dark' ? <Moon size={13} /> : <Sun size={13} />}
-              <span>{previewTheme === 'dark' ? 'Dark scrim' : 'Light scrim'}</span>
+              <span>{previewTheme === 'dark' ? 'Dark theme' : 'Light theme'}</span>
             </button>
           </div>
 
@@ -198,7 +200,11 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
         <div className="flex min-h-[440px] flex-1 items-center justify-center bg-[#edf1f6] p-4 sm:p-6">
           <div
             className={`mx-auto overflow-hidden rounded-md border border-border bg-[#060710] shadow-sm transition-all ${previewWidthClass} ${
-              isFullscreen ? 'h-full' : 'h-[460px]'
+              isFullscreen
+                ? 'h-full'
+                : component.category === 'screens'
+                  ? 'h-[660px]'
+                  : 'h-[460px]'
             }`}
           >
             {previewMode === 'live' && iframeSrc ? (
@@ -278,6 +284,13 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
               Requirements
             </p>
             <dl className="mt-2 space-y-1.5 text-xs">
+              <div className="flex justify-between gap-2">
+                <dt className="text-muted-foreground">Category</dt>
+                <dd className="font-mono text-foreground">
+                  {component.category}
+                  {component.subcategory ? ` -> ${component.subcategory}` : ''}
+                </dd>
+              </div>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">Flutter SDK</dt>
                 <dd className="font-mono text-foreground">{component.flutterSdk}</dd>
@@ -320,8 +333,8 @@ export function ComponentDetailView({ component, related }: ComponentDetailViewP
               </ul>
             ) : (
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                Flutter SDK only (dart:ui, material). No external packages, custom fonts, assets, or
-                GLSL shaders required.
+                Flutter SDK only (dart:math, material, services). No external packages, custom fonts,
+                assets, or shaders required.
               </p>
             )}
           </div>

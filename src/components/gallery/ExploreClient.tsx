@@ -22,6 +22,7 @@ export function ExploreClient() {
   const [selectedCategory, setSelectedCategory] = useState<ComponentCategoryId | 'all'>(
     validCategory
   );
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all');
   const [sort, setSort] = useState<ExploreSortOption>('newest');
 
   useEffect(() => {
@@ -30,14 +31,29 @@ export function ExploreClient() {
     setSelectedCategory(
       componentCategories.some((c) => c.id === cat) ? (cat as ComponentCategoryId) : 'all'
     );
+    setSelectedSubcategory('all');
   }, [searchParams]);
 
+  const activeCategoryMeta =
+    selectedCategory === 'all'
+      ? undefined
+      : componentCategories.find((c) => c.id === selectedCategory);
+  const availableSubcategories =
+    activeCategoryMeta?.subcategories ??
+    componentCategories.flatMap((c) => c.subcategories ?? []);
+
   const allComponents = getAllComponents();
-  const filtered = filterComponents({ query, category: selectedCategory, sort });
+  const filtered = filterComponents({
+    query,
+    category: selectedCategory,
+    subcategory: selectedSubcategory === 'all' ? undefined : selectedSubcategory,
+    sort,
+  });
 
   const resetFilters = () => {
     setQuery('');
     setSelectedCategory('all');
+    setSelectedSubcategory('all');
     setSort('newest');
   };
 
@@ -81,7 +97,10 @@ export function ExploreClient() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setSelectedCategory('all')}
+            onClick={() => {
+              setSelectedCategory('all');
+              setSelectedSubcategory('all');
+            }}
             aria-pressed={selectedCategory === 'all'}
             className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedCategory === 'all'
@@ -95,7 +114,10 @@ export function ExploreClient() {
             <button
               key={category.id}
               type="button"
-              onClick={() => setSelectedCategory(category.id)}
+              onClick={() => {
+                setSelectedCategory(category.id);
+                setSelectedSubcategory('all');
+              }}
               aria-pressed={selectedCategory === category.id}
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                 selectedCategory === category.id
@@ -108,6 +130,41 @@ export function ExploreClient() {
             </button>
           ))}
         </div>
+
+        {availableSubcategories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1" aria-label="Subcategories">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              Subcategory
+            </span>
+            <button
+              type="button"
+              onClick={() => setSelectedSubcategory('all')}
+              aria-pressed={selectedSubcategory === 'all'}
+              className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                selectedSubcategory === 'all'
+                  ? 'border-[#083da9] bg-[#083da9]/10 text-[#083da9]'
+                  : 'border-border bg-background text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              All
+            </button>
+            {availableSubcategories.map((sub) => (
+              <button
+                key={sub}
+                type="button"
+                onClick={() => setSelectedSubcategory(sub)}
+                aria-pressed={selectedSubcategory === sub}
+                className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                  selectedSubcategory === sub
+                    ? 'border-[#083da9] bg-[#083da9]/10 text-[#083da9]'
+                    : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {sub}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Results or Empty States */}

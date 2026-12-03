@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 };
 
 const METADATA_SCHEMA_SAMPLE = `{
-  "slug": "bento-mesh-aura-background",
-  "name": "Bento Mesh Aura Background",
-  "category": "background-effects",
+  "slug": "inbox-screen",
+  "name": "Inbox Screen",
+  "category": "screens",
+  "subcategory": "Inbox UI",
   "flutterSdk": ">=3.27.0",
   "dartSdk": ">=3.6.0",
   "platforms": ["Android", "iOS", "Web", "macOS", "Windows", "Linux"],

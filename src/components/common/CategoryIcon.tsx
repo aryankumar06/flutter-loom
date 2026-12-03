@@ -5,6 +5,7 @@ import {
   Hand,
   Layers,
   MousePointerClick,
+  Smartphone,
   Sparkles,
   Waves,
 } from 'lucide-react';
@@ -20,6 +21,8 @@ export function CategoryIcon({
   className?: string;
 }) {
   switch (name) {
+    case 'smartphone':
+      return <Smartphone size={size} strokeWidth={1.6} className={className} />;
     case 'box':
       return <Box size={size} strokeWidth={1.6} className={className} />;
     case 'sparkles':

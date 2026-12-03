@@ -2,6 +2,13 @@ import type { ComponentCategoryId, ComponentCategoryMeta } from '@/types/compone
 
 export const componentCategories: ComponentCategoryMeta[] = [
   {
+    id: 'screens',
+    name: 'Screens',
+    description: 'Complete reusable mobile screens including Inbox UI, feeds, and auth flows.',
+    iconName: 'smartphone',
+    subcategories: ['Inbox UI'],
+  },
+  {
     id: '3d-depth',
     name: '3D & Depth',
     description: 'Perspective transforms, parallax stacks, and layered elevation widgets.',

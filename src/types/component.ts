@@ -1,4 +1,5 @@
 export type ComponentCategoryId =
+  | 'screens'
   | '3d-depth'
   | 'animations'
   | 'glass-materials'
@@ -23,6 +24,7 @@ export interface ComponentCategoryMeta {
   name: string;
   description: string;
   iconName:
+    | 'smartphone'
     | 'box'
     | 'sparkles'
     | 'layers'
@@ -31,6 +33,7 @@ export interface ComponentCategoryMeta {
     | 'compass'
     | 'mouse-pointer-click'
     | 'hand';
+  subcategories?: string[];
 }
 
 export interface ComponentAuthor {
@@ -57,6 +60,7 @@ export interface FlutterComponent {
   summary: string;
   description: string;
   category: ComponentCategoryId;
+  subcategory?: string;
   tags: string[];
   author: ComponentAuthor;
   flutterSdk: string;
