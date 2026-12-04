@@ -26,3 +26,8 @@
 
 /flutter-preview/*
   X-Frame-Options: SAMEORIGIN
+  Cache-Control: public, max-age=0, must-revalidate
+
+/flutter-preview/canvaskit/*
+  X-Frame-Options: SAMEORIGIN
+  Cache-Control: public, max-age=86400
