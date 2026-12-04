@@ -1,4 +1,7 @@
-import type { ReactNode } from 'react';
+"use client";
+
+import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { GripHorizontal, RotateCcw } from 'lucide-react';
 
 interface BrandLogo {
   name: string;
@@ -158,17 +161,100 @@ const TRUSTED_ORG_LOGOS: BrandLogo[] = [
   },
 ];
 
+const MAX_DRAG_X = 120;
+const MAX_DRAG_Y = 56;
+
 export function DesignPhilosophyFrame() {
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [activeOrg, setActiveOrg] = useState<string | null>(null);
+  const dragOriginRef = useRef({ pointerX: 0, pointerY: 0, startX: 0, startY: 0 });
+
+  const hasMoved = offset.x !== 0 || offset.y !== 0;
+
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('button')) return;
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragOriginRef.current = {
+      pointerX: event.clientX,
+      pointerY: event.clientY,
+      startX: offset.x,
+      startY: offset.y,
+    };
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!isDragging) return;
+    const dx = event.clientX - dragOriginRef.current.pointerX;
+    const dy = event.clientY - dragOriginRef.current.pointerY;
+    const nextX = Math.max(-MAX_DRAG_X, Math.min(MAX_DRAG_X, Math.round(dragOriginRef.current.startX + dx)));
+    const nextY = Math.max(-MAX_DRAG_Y, Math.min(MAX_DRAG_Y, Math.round(dragOriginRef.current.startY + dy)));
+    setOffset({ x: nextX, y: nextY });
+  };
+
+  const finishDrag = () => {
+    if (isDragging) {
+      setIsDragging(false);
+    }
+  };
+
+  const resetPosition = () => {
+    setOffset({ x: 0, y: 0 });
+    setActiveOrg(null);
+  };
+
   return (
-    <section className="philosophy-band" aria-label="Design philosophy and trusted organizations">
+    <div className="philosophy-band" aria-label="Design philosophy and trusted organizations">
       <div className="philosophy-shell">
-        <div className="philosophy-frame">
+        <div
+          className={`philosophy-frame ${isDragging ? 'is-dragging' : ''}`}
+          style={{
+            transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+            transition: isDragging
+              ? 'none'
+              : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease',
+          }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onDoubleClick={resetPosition}
+          role="region"
+          aria-roledescription="Draggable design frame"
+        >
           <span className="philosophy-corner philosophy-corner-tl" aria-hidden="true" />
           <span className="philosophy-corner philosophy-corner-tr" aria-hidden="true" />
           <span className="philosophy-corner philosophy-corner-bl" aria-hidden="true" />
           <span className="philosophy-corner philosophy-corner-br" aria-hidden="true" />
 
           <div className="philosophy-grid" aria-hidden="true" />
+
+          <div className="philosophy-hud">
+            <span className="inline-flex items-center gap-1.5">
+              <GripHorizontal size={12} />
+              <span>
+                {isDragging
+                  ? `x: ${offset.x}, y: ${offset.y}`
+                  : activeOrg
+                    ? activeOrg
+                    : 'Drag frame'}
+              </span>
+            </span>
+            {hasMoved && (
+              <button
+                type="button"
+                onClick={resetPosition}
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#083da9] transition-colors hover:bg-[#083da9]/10"
+                aria-label="Reset frame position"
+              >
+                <RotateCcw size={10} />
+                <span>Reset</span>
+              </button>
+            )}
+          </div>
 
           <div className="philosophy-columns">
             <div className="philosophy-content">
@@ -188,15 +274,26 @@ export function DesignPhilosophyFrame() {
               </p>
               <div className="philosophy-logos-grid" aria-label="Organizations">
                 {TRUSTED_ORG_LOGOS.map((brand) => (
-                  <div key={brand.name} className="philosophy-logo-item">
+                  <button
+                    key={brand.name}
+                    type="button"
+                    onMouseEnter={() => setActiveOrg(brand.name)}
+                    onMouseLeave={() => setActiveOrg(null)}
+                    onClick={() =>
+                      setActiveOrg((current) => (current === brand.name ? null : brand.name))
+                    }
+                    className={`philosophy-logo-item ${
+                      activeOrg === brand.name ? 'opacity-100 scale-[1.04]' : ''
+                    }`}
+                  >
                     {brand.mark}
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

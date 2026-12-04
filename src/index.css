@@ -335,8 +335,7 @@
 
 /* Hero — FUNDOP DIMENSION Silk Blend (Ink -> Midnight -> Lapis -> Halo) */
 .hero {
-  min-height: 680px;
-  height: 100dvh;
+  min-height: 100dvh;
   position: relative;
   isolation: isolate;
   color: #f7f3ff;
@@ -345,8 +344,11 @@
     radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0) 44%, rgba(0, 0, 0, 0.72) 100%),
     linear-gradient(180deg, #000000 0%, #02006f 24%, #083da9 60%, #f7f3ff 92%, #f6f7f5 100%);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 108px 0 42px;
+  gap: clamp(32px, 5vh, 52px);
 }
 
 .hero-silk-canvas {
@@ -361,7 +363,7 @@
 
 .hero-content {
   width: min(820px, calc(100% - 44px));
-  margin-top: -22px;
+  margin-top: 0;
   text-align: center;
   position: relative;
   z-index: 1;
@@ -594,22 +596,52 @@ p {
   border-color: #083da9;
 }
 
-/* Subtle Blueprint Editorial Philosophy Frame */
+/* Subtle Interactive Blueprint Frame inside Hero */
 .philosophy-band {
-  background: var(--paper);
-  padding: 40px 5.8vw 36px;
+  width: 100%;
+  padding: 0 5.8vw;
+  position: relative;
+  z-index: 2;
 }
 
 .philosophy-shell {
-  max-width: 1200px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
 .philosophy-frame {
   position: relative;
-  border: 1px solid rgba(8, 61, 169, 0.28);
-  background: rgba(255, 255, 255, 0.56);
-  padding: clamp(20px, 2.8vw, 30px) clamp(20px, 3.2vw, 36px);
+  border: 1px solid rgba(8, 61, 169, 0.34);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  padding: clamp(24px, 3vw, 32px) clamp(20px, 3.2vw, 36px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  text-align: left;
+  box-shadow: 0 12px 34px -22px rgba(2, 0, 111, 0.25);
+}
+
+.philosophy-frame:hover {
+  border-color: rgba(8, 61, 169, 0.55);
+}
+
+.philosophy-frame.is-dragging {
+  cursor: grabbing;
+  border-color: #083da9;
+  box-shadow: 0 22px 48px -20px rgba(2, 0, 111, 0.38);
+}
+
+.philosophy-hud {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+  font: 500 10.5px/1 var(--mono);
+  color: #5b6774;
 }
 
 .philosophy-grid {

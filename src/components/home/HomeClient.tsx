@@ -167,26 +167,26 @@ export function HomeClient() {
         <SilkBlendBackdrop isLightMode={isLightMode} />
 
         <div className="hero-content">
-          <div className="mb-5 flex justify-center">
-            <div className="inline-flex flex-wrap items-center justify-center rounded-full border border-gray-300 bg-white p-1 pr-3 text-xs text-[#0d1726] shadow-sm sm:text-sm">
+          <div className="mb-4 flex justify-center">
+            <div className="inline-flex flex-wrap items-center justify-center rounded-full border border-gray-300/90 bg-white py-0.5 pl-1 pr-2.5 text-[11px] text-[#0d1726] shadow-sm">
               <div className="flex items-center">
                 <img
-                  className="h-[30px] w-[30px] rounded-full border-2 border-white object-cover"
+                  className="h-[22px] w-[22px] rounded-full border-[1.5px] border-white object-cover"
                   src="https://cdn.21st.dev/assets/mirror/b9/b99202059df46f381f29b4cdfd053e23e6c1f7df2e35439557ede29093194cd7.jpg"
                   alt="userImage1"
                 />
                 <img
-                  className="h-[30px] w-[30px] -translate-x-2 rounded-full border-2 border-white object-cover"
+                  className="-ml-1.5 h-[22px] w-[22px] rounded-full border-[1.5px] border-white object-cover"
                   src="https://cdn.21st.dev/assets/mirror/2b/2b8473b7e84d17c8afbcf48c76952205410f895cad557bf6fc34fe4ff27a647f.jpg"
                   alt="userImage2"
                 />
                 <img
-                  className="h-[30px] w-[30px] -translate-x-4 rounded-full border-2 border-white object-cover"
+                  className="-ml-1.5 h-[22px] w-[22px] rounded-full border-[1.5px] border-white object-cover"
                   src="https://cdn.21st.dev/assets/mirror/1c/1c277571419c3aad2cbd02e10455778570c18b5aa613eab13596d63412b54d1e.jpg"
                   alt="userImage3"
                 />
               </div>
-              <p className="mb-0 -translate-x-2 font-medium text-[#0d1726]">
+              <p className="mb-0 ml-1.5 font-medium text-[#0d1726]">
                 Trusted by 10,000+ people
               </p>
             </div>
@@ -239,20 +239,21 @@ export function HomeClient() {
             </span>
           </div>
 
-          <div className="mx-auto mt-6 max-w-[440px] text-left">
+          <div className="mx-auto mt-5 max-w-[420px] text-left">
             <CopyCode
+              variant="pill"
               command="dart pub global activate flutter_loom_cli"
               className={
                 isLightMode
-                  ? 'border-[#083da9]/20 bg-white/90 shadow-sm'
-                  : 'border-white/20 bg-[#070d19]/80 text-white backdrop-blur-md [&_button]:border-white/20 [&_button]:bg-white/10 [&_button]:text-white [&_code]:text-white [&_span]:text-white/75 [&_svg]:text-white/85'
+                  ? 'border-[#083da9]/20 bg-white/95 text-[#0d1726] shadow-sm'
+                  : 'border-white/20 bg-[#070d19]/75 text-white backdrop-blur-md [&_button]:border-white/20 [&_button]:bg-white/10 [&_button]:text-white [&_code]:text-white'
               }
             />
           </div>
         </div>
-      </section>
 
-      <DesignPhilosophyFrame />
+        <DesignPhilosophyFrame />
+      </section>
     </main>
   );
 }

@@ -14,6 +14,7 @@ export interface CopyCodeProps {
   command?: string;
   commands?: CopyCodeCommandOption[];
   title?: string;
+  variant?: 'card' | 'pill';
   className?: string;
   onCopy?: (command: string) => void;
 }
@@ -24,6 +25,7 @@ export function CopyCode({
   command = DEFAULT_COMMAND,
   commands,
   title,
+  variant = 'card',
   className,
   onCopy,
 }: CopyCodeProps) {
@@ -43,6 +45,56 @@ export function CopyCode({
       window.setTimeout(() => setCopied(false), 1800);
     }
   };
+
+  if (variant === 'pill' && options.length === 1 && !title) {
+    return (
+      <div
+        className={cn(
+          'group inline-flex w-full items-center justify-between gap-2.5 rounded-full border border-border bg-background/95 py-1.5 pl-4 pr-1.5 shadow-sm transition-colors',
+          className
+        )}
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+          <Terminal size={13} strokeWidth={1.8} className="shrink-0 opacity-75" />
+          <code className="whitespace-nowrap font-mono text-xs tracking-tight sm:text-[12.5px]">
+            {activeOption.command}
+          </code>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label={copied ? 'Copied command' : `Copy command: ${activeOption.command}`}
+          className={cn(
+            'relative inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-3 font-mono text-[11px] font-medium transition-all duration-200 active:scale-95',
+            copied
+              ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-500'
+              : 'border-border/80 bg-secondary/60 text-foreground hover:border-current/40'
+          )}
+        >
+          <span className="relative flex h-3.5 w-3.5 items-center justify-center">
+            <Copy
+              size={12}
+              strokeWidth={1.8}
+              className={cn(
+                'absolute transition-all duration-200',
+                copied ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
+              )}
+            />
+            <Check
+              size={12}
+              strokeWidth={2.2}
+              className={cn(
+                'absolute transition-all duration-200',
+                copied ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
+              )}
+            />
+          </span>
+          <span>{copied ? 'Copied' : 'Copy'}</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -101,7 +153,7 @@ export function CopyCode({
           onClick={handleCopy}
           aria-label={copied ? 'Copied command' : `Copy command: ${activeOption.command}`}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors',
+            'inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-all duration-200 active:scale-95',
             copied
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
               : 'border-border bg-secondary/40 text-foreground hover:border-[#083da9]/50 hover:text-[#083da9]'

@@ -14,10 +14,6 @@ export function SiteFooter() {
             Open-source Flutter component registry and discovery platform for Material 3
             architecture, interactive widgets, and developer tooling.
           </p>
-          <p className="mt-3 inline-flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-            <span>All registry systems normal</span>
-          </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <a

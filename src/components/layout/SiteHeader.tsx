@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { ArrowUpRight, Menu, Moon, Star, Sun, X } from 'lucide-react';
+import { ArrowUpRight, Github, Menu, Moon, Sun, X } from 'lucide-react';
 import { BorderBeam } from 'border-beam';
 import { siteConfig } from '@/lib/config/site';
 import { useTheme } from '@/components/providers/ThemeProvider';
@@ -95,8 +95,10 @@ export function SiteHeader() {
             rel="noopener noreferrer"
             aria-label="Star Flutter Loom on GitHub"
           >
-            <Star size={12} strokeWidth={1.8} />
-            <span>Star us</span>
+            <Github size={12} strokeWidth={1.8} />
+            <span>
+              Star us <span className="hidden sm:inline">on GitHub</span>
+            </span>
           </a>
         </BorderBeam>
 
