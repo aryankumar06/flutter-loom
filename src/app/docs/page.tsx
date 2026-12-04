@@ -184,8 +184,8 @@ export default function DocsPage() {
                 Every component lives exclusively under{' '}
                 <code className="font-mono text-xs">registry/components/&lt;slug&gt;/</code>. The
                 build pipeline compiles manifests into static JSON endpoints under{' '}
-                <code className="font-mono text-xs">public/r/</code> for the website and future Dart
-                CLI while generating{' '}
+                <code className="font-mono text-xs">public/r/</code> for the website and the{' '}
+                <code className="font-mono text-xs">flutter_loom</code> CLI while generating{' '}
                 <code className="font-mono text-xs">
                   flutter_preview/lib/generated/demo_registry.dart
                 </code>{' '}

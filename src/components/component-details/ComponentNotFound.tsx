@@ -16,7 +16,7 @@ export function ComponentNotFound({ slug }: { slug?: string }) {
         </h1>
 
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          No published component matches this slug in the Phase 1 registry yet. Source files, live
+          No published component matched this slug in the Flutter Loom registry. Source files, live
           previews, and dependency metadata will appear here once components are added.
         </p>
 

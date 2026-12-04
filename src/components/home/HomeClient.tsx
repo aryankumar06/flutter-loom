@@ -186,8 +186,8 @@ export function HomeClient() {
                   alt="userImage3"
                 />
               </div>
-              <p className="mb-0 ml-1.5 font-medium text-[#0d1726]">
-                Trusted by 10,000+ people
+              <p className="mb-0 ml-1.5 whitespace-nowrap font-medium text-[#0d1726]">
+                Trusted by 2,000+ people
               </p>
             </div>
           </div>
@@ -197,8 +197,8 @@ export function HomeClient() {
             <span className="headline-emphasis">Built by developers.</span>
           </h1>
           <p className="hero-copy">
-            Discover, explore, and build with open-source Flutter components. Customizable Dart code
-            and agent prompts ready for your next project.
+            Ship Flutter app UI without the AI slop. Open-source widgets, customizable Dart code,
+            and ready-to-use prompts crafted for real apps.
           </p>
           <div className="dive-wrap">
             <div

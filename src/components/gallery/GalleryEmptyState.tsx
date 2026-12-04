@@ -37,7 +37,7 @@ export function GalleryEmptyState({
       <Layers size={20} strokeWidth={1.6} className="text-muted-foreground" />
       <h3>No components published yet</h3>
       <p>
-        The Phase 1 registry is ready for the first Flutter component. Component cards, Dart source
+        No Flutter components have been published to this view yet. Component cards, Dart source
         tabs, and agent prompts will populate here as submissions are merged.
       </p>
       <div className="empty-state-actions">

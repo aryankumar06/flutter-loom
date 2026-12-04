@@ -96,7 +96,14 @@ export function CopyCode({
           $
         </span>
 
-        <div className="min-w-0 overflow-x-auto">
+        <div className="grid min-w-0 items-center overflow-x-auto">
+          {/* Reserve exact command width so switching to "Copied to clipboard" never snaps the pill width */}
+          <span
+            aria-hidden="true"
+            className="invisible col-start-1 row-start-1 select-none whitespace-nowrap font-mono text-xs tracking-tight"
+          >
+            {activeOption.command}
+          </span>
           <AnimatePresence mode="wait" initial={false}>
             {copied ? (
               <motion.span
@@ -106,7 +113,7 @@ export function CopyCode({
                 exit={{ opacity: 0, y: -4, filter: 'blur(4px)' }}
                 transition={{ duration: 0.18 }}
                 className={cn(
-                  'block whitespace-nowrap font-mono text-xs font-medium tracking-tight',
+                  'col-start-1 row-start-1 block text-center whitespace-nowrap font-mono text-xs font-medium tracking-tight',
                   light ? 'text-emerald-700' : 'text-emerald-200'
                 )}
               >
@@ -119,7 +126,7 @@ export function CopyCode({
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 exit={{ opacity: 0, y: -4, filter: 'blur(4px)' }}
                 transition={{ duration: 0.18 }}
-                className="block whitespace-nowrap font-mono text-xs tracking-tight"
+                className="col-start-1 row-start-1 block whitespace-nowrap font-mono text-xs tracking-tight"
               >
                 {activeOption.command}
               </motion.code>
@@ -224,7 +231,7 @@ export function CopyCode({
           onClick={handleCopy}
           aria-label={copied ? 'Copied command' : `Copy command: ${activeOption.command}`}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors duration-200',
+            'inline-flex min-w-[78px] shrink-0 items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[11px] font-medium transition-colors duration-200',
             copied
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
               : 'border-border bg-secondary/40 text-foreground hover:border-[#083da9]/50 hover:text-[#083da9]'

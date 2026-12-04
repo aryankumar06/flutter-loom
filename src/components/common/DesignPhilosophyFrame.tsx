@@ -1,7 +1,15 @@
 "use client";
 
-import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { GripHorizontal, RotateCcw } from 'lucide-react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
+import { RotateCcw } from 'lucide-react';
+import { useTheme } from '@/components/providers/ThemeProvider';
 
 interface BrandLogo {
   name: string;
@@ -161,100 +169,225 @@ const TRUSTED_ORG_LOGOS: BrandLogo[] = [
   },
 ];
 
-const MAX_DRAG_X = 120;
-const MAX_DRAG_Y = 56;
+type ResizeDir = 'nw' | 'ne' | 'sw' | 'se' | 'n' | 's' | 'w' | 'e';
+
+const MIN_FRAME_HEIGHT = 168;
+const MAX_FRAME_HEIGHT = 440;
+const KEYBOARD_STEP = 24;
 
 export function DesignPhilosophyFrame() {
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const [activeOrg, setActiveOrg] = useState<string | null>(null);
-  const dragOriginRef = useRef({ pointerX: 0, pointerY: 0, startX: 0, startY: 0 });
+  const { isLightMode } = useTheme();
+  const shellRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
 
-  const hasMoved = offset.x !== 0 || offset.y !== 0;
+  const [size, setSize] = useState<{ width: number | null; height: number | null }>({
+    width: null,
+    height: null,
+  });
+  const [measured, setMeasured] = useState<{ width: number; height: number } | null>(null);
+  const [activeDir, setActiveDir] = useState<ResizeDir | null>(null);
 
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement;
-    if (target.closest('button')) return;
+  const dragStateRef = useRef<{
+    dir: ResizeDir;
+    pointerX: number;
+    pointerY: number;
+    startWidth: number;
+    startHeight: number;
+    minWidth: number;
+    maxWidth: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    const updateMeasurement = () => {
+      const rect = frame.getBoundingClientRect();
+      setMeasured({ width: Math.round(rect.width), height: Math.round(rect.height) });
+    };
+
+    updateMeasurement();
+    const observer = new ResizeObserver(updateMeasurement);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
+  const hasCustomSize = size.width !== null || size.height !== null;
+  const isResizing = activeDir !== null;
+  const effectiveWidth = size.width ?? measured?.width ?? 1240;
+  const isCompact = effectiveWidth < 800;
+  const isNarrow = effectiveWidth < 540;
+
+  const resetSize = () => {
+    setSize({ width: null, height: null });
+    setActiveDir(null);
+  };
+
+  const beginResize = (dir: ResizeDir) => (event: PointerEvent<HTMLElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const frame = frameRef.current;
+    const shell = shellRef.current;
+    if (!frame || !shell) return;
+
+    const frameRect = frame.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const maxWidth = Math.max(320, Math.floor(shellRect.width));
+    const minWidth = Math.min(440, maxWidth);
 
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragOriginRef.current = {
+    dragStateRef.current = {
+      dir,
       pointerX: event.clientX,
       pointerY: event.clientY,
-      startX: offset.x,
-      startY: offset.y,
+      startWidth: Math.round(frameRect.width),
+      startHeight: Math.round(frameRect.height),
+      minWidth,
+      maxWidth,
     };
-    setIsDragging(true);
+    setActiveDir(dir);
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    const dx = event.clientX - dragOriginRef.current.pointerX;
-    const dy = event.clientY - dragOriginRef.current.pointerY;
-    const nextX = Math.max(-MAX_DRAG_X, Math.min(MAX_DRAG_X, Math.round(dragOriginRef.current.startX + dx)));
-    const nextY = Math.max(-MAX_DRAG_Y, Math.min(MAX_DRAG_Y, Math.round(dragOriginRef.current.startY + dy)));
-    setOffset({ x: nextX, y: nextY });
+  const handleResizeMove = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragStateRef.current;
+    if (!drag) return;
+
+    const dx = event.clientX - drag.pointerX;
+    const dy = event.clientY - drag.pointerY;
+    const updatesHorizontal = drag.dir.includes('e') || drag.dir.includes('w');
+    const updatesVertical = drag.dir.includes('n') || drag.dir.includes('s');
+
+    setSize((prev) => {
+      let nextWidth = prev.width;
+      let nextHeight = prev.height;
+
+      if (updatesHorizontal) {
+        const deltaW = drag.dir.includes('e') ? dx * 2 : -dx * 2;
+        nextWidth = Math.max(
+          drag.minWidth,
+          Math.min(drag.maxWidth, Math.round(drag.startWidth + deltaW))
+        );
+      }
+
+      if (updatesVertical) {
+        const deltaH = drag.dir.includes('s') ? dy : -dy;
+        nextHeight = Math.max(
+          MIN_FRAME_HEIGHT,
+          Math.min(MAX_FRAME_HEIGHT, Math.round(drag.startHeight + deltaH))
+        );
+      }
+
+      return { width: nextWidth, height: nextHeight };
+    });
   };
 
-  const finishDrag = () => {
-    if (isDragging) {
-      setIsDragging(false);
+  const finishResize = () => {
+    dragStateRef.current = null;
+    setActiveDir(null);
+  };
+
+  const handleCornerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      resetSize();
+      return;
+    }
+
+    const frame = frameRef.current;
+    const shell = shellRef.current;
+    if (!frame || !shell) return;
+
+    const maxWidth = Math.max(320, Math.floor(shell.getBoundingClientRect().width));
+    const minWidth = Math.min(440, maxWidth);
+    const currentWidth = Math.round(frame.getBoundingClientRect().width);
+    const currentHeight = Math.round(frame.getBoundingClientRect().height);
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const sign = event.key === 'ArrowRight' ? 1 : -1;
+      const nextWidth = Math.max(
+        minWidth,
+        Math.min(maxWidth, currentWidth + sign * KEYBOARD_STEP * 2)
+      );
+      setSize((prev) => ({ ...prev, width: nextWidth }));
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      const sign = event.key === 'ArrowDown' ? 1 : -1;
+      const nextHeight = Math.max(
+        MIN_FRAME_HEIGHT,
+        Math.min(MAX_FRAME_HEIGHT, currentHeight + sign * KEYBOARD_STEP)
+      );
+      setSize((prev) => ({ ...prev, height: nextHeight }));
     }
   };
 
-  const resetPosition = () => {
-    setOffset({ x: 0, y: 0 });
-    setActiveOrg(null);
-  };
+  const cornerHandlers: {
+    dir: 'nw' | 'ne' | 'sw' | 'se';
+    className: string;
+    label: string;
+  }[] = [
+    { dir: 'nw', className: 'philosophy-corner philosophy-corner-tl', label: 'Resize top-left corner' },
+    { dir: 'ne', className: 'philosophy-corner philosophy-corner-tr', label: 'Resize top-right corner' },
+    { dir: 'sw', className: 'philosophy-corner philosophy-corner-bl', label: 'Resize bottom-left corner' },
+    { dir: 'se', className: 'philosophy-corner philosophy-corner-br', label: 'Resize bottom-right corner' },
+  ];
+
+  const edgeHandlers: { dir: 'n' | 's' | 'w' | 'e'; className: string }[] = [
+    { dir: 'n', className: 'philosophy-edge philosophy-edge-n' },
+    { dir: 's', className: 'philosophy-edge philosophy-edge-s' },
+    { dir: 'w', className: 'philosophy-edge philosophy-edge-w' },
+    { dir: 'e', className: 'philosophy-edge philosophy-edge-e' },
+  ];
 
   return (
     <div className="philosophy-band" aria-label="Design philosophy and trusted organizations">
-      <div className="philosophy-shell">
+      <div className="philosophy-shell" ref={shellRef}>
         <div
-          className={`philosophy-frame ${isDragging ? 'is-dragging' : ''}`}
+          ref={frameRef}
+          className={`philosophy-frame ${isResizing ? 'is-resizing' : ''} ${
+            isCompact ? 'is-compact' : ''
+          } ${isNarrow ? 'is-narrow' : ''}`}
           style={{
-            transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-            transition: isDragging
+            width: size.width !== null ? `${size.width}px` : undefined,
+            minHeight: size.height !== null ? `${size.height}px` : undefined,
+            transition: isResizing
               ? 'none'
-              : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease',
+              : 'width 0.3s cubic-bezier(0.22, 1, 0.36, 1), min-height 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.25s ease',
           }}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={finishDrag}
-          onPointerCancel={finishDrag}
-          onDoubleClick={resetPosition}
           role="region"
-          aria-roledescription="Draggable design frame"
+          aria-roledescription="Resizable design frame"
         >
-          <span className="philosophy-corner philosophy-corner-tl" aria-hidden="true" />
-          <span className="philosophy-corner philosophy-corner-tr" aria-hidden="true" />
-          <span className="philosophy-corner philosophy-corner-bl" aria-hidden="true" />
-          <span className="philosophy-corner philosophy-corner-br" aria-hidden="true" />
+          {edgeHandlers.map(({ dir, className }) => (
+            <div
+              key={dir}
+              className={className}
+              aria-hidden="true"
+              onPointerDown={beginResize(dir)}
+              onPointerMove={handleResizeMove}
+              onPointerUp={finishResize}
+              onPointerCancel={finishResize}
+              onDoubleClick={resetSize}
+            />
+          ))}
+
+          {cornerHandlers.map(({ dir, className, label }) => (
+            <button
+              key={dir}
+              type="button"
+              className={className}
+              aria-label={`${label}. Use arrow keys to resize or Enter to reset.`}
+              title="Drag corner to resize frame width & height · Double-click to reset"
+              onPointerDown={beginResize(dir)}
+              onPointerMove={handleResizeMove}
+              onPointerUp={finishResize}
+              onPointerCancel={finishResize}
+              onDoubleClick={resetSize}
+              onKeyDown={handleCornerKeyDown}
+            />
+          ))}
 
           <div className="philosophy-grid" aria-hidden="true" />
-
-          <div className="philosophy-hud">
-            <span className="inline-flex items-center gap-1.5">
-              <GripHorizontal size={12} />
-              <span>
-                {isDragging
-                  ? `x: ${offset.x}, y: ${offset.y}`
-                  : activeOrg
-                    ? activeOrg
-                    : 'Drag frame'}
-              </span>
-            </span>
-            {hasMoved && (
-              <button
-                type="button"
-                onClick={resetPosition}
-                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#083da9] transition-colors hover:bg-[#083da9]/10"
-                aria-label="Reset frame position"
-              >
-                <RotateCcw size={10} />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
 
           <div className="philosophy-columns">
             <div className="philosophy-content">
@@ -274,24 +407,35 @@ export function DesignPhilosophyFrame() {
               </p>
               <div className="philosophy-logos-grid" aria-label="Organizations">
                 {TRUSTED_ORG_LOGOS.map((brand) => (
-                  <button
-                    key={brand.name}
-                    type="button"
-                    onMouseEnter={() => setActiveOrg(brand.name)}
-                    onMouseLeave={() => setActiveOrg(null)}
-                    onClick={() =>
-                      setActiveOrg((current) => (current === brand.name ? null : brand.name))
-                    }
-                    className={`philosophy-logo-item ${
-                      activeOrg === brand.name ? 'opacity-100 scale-[1.04]' : ''
-                    }`}
-                  >
+                  <div key={brand.name} className="philosophy-logo-item">
                     {brand.mark}
-                  </button>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
+
+          {(isResizing || hasCustomSize) && measured && (
+            <div
+              className={`philosophy-size-meta ${isLightMode ? 'is-light' : ''}`}
+              aria-live="polite"
+            >
+              <span>
+                {measured.width} × {measured.height}
+              </span>
+              {hasCustomSize && (
+                <button
+                  type="button"
+                  onClick={resetSize}
+                  className="philosophy-reset-link"
+                  aria-label="Reset frame size"
+                >
+                  <RotateCcw size={10} />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

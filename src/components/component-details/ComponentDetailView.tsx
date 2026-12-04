@@ -421,10 +421,10 @@ export function ComponentDetailView({
                 href={activeFile.url}
                 download
                 onClick={() => recordComponentDownload(manifest.slug)}
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                className="inline-flex max-w-full items-center gap-1 break-all font-mono text-[11px] text-muted-foreground hover:text-foreground"
               >
-                <span>{activeFile.url}</span>
-                <ArrowUpRight size={11} />
+                <span className="truncate">{activeFile.url}</span>
+                <ArrowUpRight size={11} className="shrink-0" />
               </a>
             )}
           </div>
@@ -513,18 +513,18 @@ export function ComponentDetailView({
                 href={manifest.manifestUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded border border-border px-2 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                className="inline-flex max-w-full items-center gap-1 rounded border border-border px-2 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
               >
-                <FileJson size={11} />
-                <span>{manifest.manifestUrl}</span>
+                <FileJson size={11} className="shrink-0" />
+                <span className="truncate">{manifest.manifestUrl}</span>
               </a>
               <a
                 href={manifest.versionManifestUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded border border-border px-2 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                className="inline-flex max-w-full items-center gap-1 rounded border border-border px-2 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
               >
-                <span>{manifest.versionManifestUrl}</span>
+                <span className="truncate">{manifest.versionManifestUrl}</span>
               </a>
             </div>
           </div>

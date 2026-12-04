@@ -18,6 +18,8 @@
     --paper: #f6f7f5;
     --ink: #0d1726;
     --mono: var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace;
+    --shell-max: clamp(1120px, 82vw, 1520px);
+    --shell-gutter: clamp(20px, 5vw, 64px);
     --background: 0 0% 100%;
     --foreground: 220 49% 10%;
     --primary: 220 91% 35%;
@@ -81,7 +83,7 @@
 .subpage-hero {
   position: relative;
   isolation: isolate;
-  padding: 132px 5.8vw 96px;
+  padding: 124px var(--shell-gutter) 68px;
   color: #f7f3ff;
   background-color: #000000;
   background-image:
@@ -90,7 +92,8 @@
 }
 
 .subpage-hero-inner {
-  max-width: 1200px;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 0 auto;
   position: relative;
   z-index: 1;
@@ -143,11 +146,9 @@
 .topbar {
   height: 88px;
   width: 100%;
-  padding: 0 5.8vw;
+  padding: 0 var(--shell-gutter);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
   position: absolute;
   top: 0;
   left: 0;
@@ -156,17 +157,14 @@
   transition: color 0.35s ease, background 0.35s ease, border-color 0.35s ease;
 }
 
-.topbar.topbar-subpage {
-  position: sticky;
-  height: 76px;
-  background: rgba(7, 13, 25, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(238, 243, 250, 0.1);
-}
-
-.site-shell.light-mode .topbar.topbar-subpage {
-  background: rgba(251, 252, 253, 0.92);
-  border-bottom: 1px solid rgba(13, 23, 38, 0.1);
+.topbar-inner {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 
 .wordmark,
@@ -335,7 +333,7 @@
 
 /* Hero — FUNDOP DIMENSION Silk Blend (Ink -> Midnight -> Lapis -> Halo) */
 .hero {
-  min-height: 100dvh;
+  min-height: clamp(640px, 100svh, 900px);
   position: relative;
   isolation: isolate;
   color: #f7f3ff;
@@ -347,8 +345,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 108px 0 42px;
-  gap: clamp(32px, 5vh, 52px);
+  padding: 104px 0 54px;
+  gap: clamp(26px, 3.8vh, 42px);
 }
 
 .hero-silk-canvas {
@@ -395,11 +393,11 @@ p {
 }
 
 .hero-copy {
-  max-width: 490px;
+  max-width: 520px;
   margin: 0 auto;
   color: rgba(247, 243, 255, 0.84);
   font-size: 15px;
-  line-height: 1.68;
+  line-height: 1.65;
   letter-spacing: -0.01em;
 }
 
@@ -513,19 +511,21 @@ p {
 .home-foundation-band {
   background: var(--paper);
   border-top: 1px solid rgba(13, 23, 38, 0.08);
-  padding: 84px 5.8vw 96px;
+  padding: 84px var(--shell-gutter) 96px;
 }
 
 .home-foundation-inner {
-  max-width: 1200px;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 0 auto;
 }
 
 /* Shared subpage container */
 .subpage-container {
-  max-width: 1200px;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 0 auto;
-  padding: 24px 5.8vw 96px;
+  padding: 24px var(--shell-gutter) 88px;
 }
 
 /* Reusable empty state & action buttons */
@@ -596,52 +596,44 @@ p {
   border-color: #083da9;
 }
 
-/* Subtle Interactive Blueprint Frame inside Hero */
+/* Subtle Interactive Resizable Blueprint Frame inside Hero */
 .philosophy-band {
   width: 100%;
-  padding: 0 5.8vw;
+  padding: 0 var(--shell-gutter);
   position: relative;
   z-index: 2;
 }
 
 .philosophy-shell {
-  max-width: 1120px;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 0 auto;
 }
 
 .philosophy-frame {
   position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   border: 1px solid rgba(8, 61, 169, 0.34);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.84);
   backdrop-filter: blur(12px);
-  padding: clamp(24px, 3vw, 32px) clamp(20px, 3.2vw, 36px);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
+  padding: clamp(22px, 2.8vw, 32px) clamp(20px, 3vw, 36px);
   text-align: left;
   box-shadow: 0 12px 34px -22px rgba(2, 0, 111, 0.25);
 }
 
 .philosophy-frame:hover {
-  border-color: rgba(8, 61, 169, 0.55);
+  border-color: rgba(8, 61, 169, 0.56);
 }
 
-.philosophy-frame.is-dragging {
-  cursor: grabbing;
+.philosophy-frame.is-resizing {
+  user-select: none;
   border-color: #083da9;
-  box-shadow: 0 22px 48px -20px rgba(2, 0, 111, 0.38);
-}
-
-.philosophy-hud {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 10px;
-  font: 500 10.5px/1 var(--mono);
-  color: #5b6774;
+  box-shadow: 0 22px 48px -20px rgba(2, 0, 111, 0.36);
 }
 
 .philosophy-grid {
@@ -655,30 +647,123 @@ p {
 
 .philosophy-corner {
   position: absolute;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
   background: #083da9;
-  z-index: 2;
+  z-index: 4;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.philosophy-corner::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.philosophy-corner:hover,
+.philosophy-frame.is-resizing .philosophy-corner {
+  transform: scale(1.25);
+  background: #02006f;
+}
+
+.philosophy-corner:focus-visible {
+  outline: 2px solid #083da9;
+  outline-offset: 3px;
 }
 
 .philosophy-corner-tl {
-  top: -3.5px;
-  left: -3.5px;
+  top: -4px;
+  left: -4px;
+  cursor: nwse-resize;
 }
 
 .philosophy-corner-tr {
-  top: -3.5px;
-  right: -3.5px;
+  top: -4px;
+  right: -4px;
+  cursor: nesw-resize;
 }
 
 .philosophy-corner-bl {
-  bottom: -3.5px;
-  left: -3.5px;
+  bottom: -4px;
+  left: -4px;
+  cursor: nesw-resize;
 }
 
 .philosophy-corner-br {
-  bottom: -3.5px;
-  right: -3.5px;
+  bottom: -4px;
+  right: -4px;
+  cursor: nwse-resize;
+}
+
+.philosophy-edge {
+  position: absolute;
+  z-index: 3;
+  touch-action: none;
+}
+
+.philosophy-edge-n {
+  top: -5px;
+  left: 10px;
+  right: 10px;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.philosophy-edge-s {
+  bottom: -5px;
+  left: 10px;
+  right: 10px;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.philosophy-edge-w {
+  left: -5px;
+  top: 10px;
+  bottom: 10px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.philosophy-edge-e {
+  right: -5px;
+  top: 10px;
+  bottom: 10px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.philosophy-size-meta {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 10.5px/1 var(--mono);
+  color: rgba(13, 23, 38, 0.72);
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.philosophy-reset-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(8, 61, 169, 0.28);
+  background: rgba(255, 255, 255, 0.85);
+  color: #083da9;
+  font: 500 10px/1 var(--mono);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.philosophy-reset-link:hover {
+  background: #ffffff;
+  border-color: #083da9;
 }
 
 .philosophy-columns {
@@ -688,6 +773,11 @@ p {
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: 28px 36px;
   align-items: center;
+}
+
+.philosophy-frame.is-compact .philosophy-columns {
+  grid-template-columns: 1fr;
+  gap: 20px;
 }
 
 .philosophy-content {
@@ -704,7 +794,7 @@ p {
 .philosophy-quote {
   margin: 0;
   font-family: var(--font-outfit), var(--font-dm-sans), sans-serif;
-  font-size: clamp(20px, 2.15vw, 28px);
+  font-size: clamp(20px, 2.05vw, 27px);
   line-height: 1.2;
   letter-spacing: -0.025em;
   color: #0d1726;
@@ -718,6 +808,13 @@ p {
 .philosophy-orgs {
   border-left: 1px solid rgba(8, 61, 169, 0.16);
   padding-left: 28px;
+}
+
+.philosophy-frame.is-compact .philosophy-orgs {
+  border-left: 0;
+  border-top: 1px solid rgba(8, 61, 169, 0.16);
+  padding-left: 0;
+  padding-top: 18px;
 }
 
 .philosophy-orgs-title {
@@ -735,11 +832,19 @@ p {
   align-items: center;
 }
 
+.philosophy-frame.is-compact .philosophy-logos-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.philosophy-frame.is-narrow .philosophy-logos-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .philosophy-logo-item {
   display: flex;
   align-items: center;
-  color: rgba(13, 23, 38, 0.82);
-  opacity: 0.82;
+  color: rgba(13, 23, 38, 0.84);
+  opacity: 0.86;
   transition: opacity 0.2s ease;
 }
 
@@ -775,38 +880,14 @@ p {
 .site-footer {
   background: var(--paper);
   border-top: 1px solid rgba(13, 23, 38, 0.12);
-  padding: 64px 5.8vw 0;
+  padding: 64px var(--shell-gutter) 0;
   color: #0d1726;
   overflow: hidden;
 }
 
-.site-shell:not(.light-mode) .site-footer-subpage {
-  background: #070d19;
-  color: #eef3fa;
-  border-top-color: rgba(238, 243, 250, 0.1);
-}
-
-.site-shell:not(.light-mode) .site-footer-subpage .site-footer-name {
-  color: #f7f3ff;
-}
-
-.site-shell:not(.light-mode) .site-footer-subpage .site-footer-copy,
-.site-shell:not(.light-mode) .site-footer-subpage .site-footer-cols,
-.site-shell:not(.light-mode) .site-footer-subpage .site-footer-heading,
-.site-shell:not(.light-mode) .site-footer-subpage .site-footer-bottom {
-  color: rgba(238, 243, 250, 0.68);
-}
-
-.site-shell:not(.light-mode) .site-footer-subpage .site-footer-bottom {
-  border-top-color: rgba(238, 243, 250, 0.1);
-}
-
-.site-shell:not(.light-mode) .site-footer-subpage .site-footer-cols a:hover {
-  color: #ffffff;
-}
-
 .site-footer-inner {
-  max-width: 1200px;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -869,7 +950,8 @@ p {
 }
 
 .site-footer-bottom {
-  max-width: 1200px;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 44px auto 0;
   padding-top: 20px;
   border-top: 1px solid rgba(13, 23, 38, 0.1);
@@ -882,7 +964,8 @@ p {
 }
 
 .site-footer-wordmark-wrap {
-  max-width: 1280px;
+  width: 100%;
+  max-width: var(--shell-max);
   margin: 22px auto 0;
   display: flex;
   justify-content: center;
@@ -904,18 +987,6 @@ p {
     rgba(13, 23, 38, 0.16) 0%,
     rgba(13, 23, 38, 0.06) 68%,
     rgba(13, 23, 38, 0) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.site-shell:not(.light-mode) .site-footer-subpage .site-footer-wordmark {
-  background: linear-gradient(
-    180deg,
-    rgba(247, 243, 255, 0.14) 0%,
-    rgba(247, 243, 255, 0.05) 68%,
-    rgba(247, 243, 255, 0) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;

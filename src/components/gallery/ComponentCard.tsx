@@ -29,7 +29,7 @@ export function ComponentCard({ component }: { component: RegistryIndexItem }) {
 
   return (
     <div className="group flex flex-col justify-between overflow-hidden rounded-lg border border-border bg-background transition-colors hover:border-[#083da9]/50">
-      <Link href={`/components/${component.slug}`} className="block">
+      <Link href={`/components/${component.slug}`} className="flex flex-1 flex-col">
         {component.preview.screenshot && (
           <div className="aspect-[16/10] w-full overflow-hidden border-b border-border bg-[#060710]">
             <img
