@@ -8,6 +8,7 @@ import '../output/console.dart';
 
 /// Downloads, verifies, and installs a component into the local Flutter project.
 class AddCommand extends Command<int> {
+  /// Creates an `add` command instance.
   AddCommand({
     required this.console,
     required this.configResolver,
@@ -45,10 +46,19 @@ class AddCommand extends Command<int> {
       );
   }
 
+  /// Terminal output and prompt helper.
   final Console console;
+
+  /// Callback used to resolve [CliConfig] for this command invocation.
   final ConfigResolver configResolver;
+
+  /// Factory used to build a [RegistryClient] from resolved config.
   final RegistryClientFactory clientFactory;
+
+  /// Optional working directory override for test and programmatic runs.
   final String? workingDirectory;
+
+  /// Optional callback overriding `flutter pub get` subprocess execution.
   final PubGetRunner? pubGetRunner;
 
   @override

@@ -5,9 +5,12 @@ import 'package:path/path.dart' as p;
 
 import '../security/path_validator.dart';
 
+/// Exception thrown when target files already exist and overwriting is disabled.
 class FileConflictException implements Exception {
+  /// Creates a file conflict exception listing [conflictingTargets].
   FileConflictException(this.conflictingTargets);
 
+  /// Relative target paths that already exist on disk.
   final List<String> conflictingTargets;
 
   @override
@@ -15,7 +18,9 @@ class FileConflictException implements Exception {
       'Existing file conflict(s) detected: ${conflictingTargets.join(', ')}. Re-run with --force to overwrite.';
 }
 
+/// Planned atomic file write within the target Flutter project.
 class PlannedFileWrite {
+  /// Creates a [PlannedFileWrite] record for [relativeTarget].
   PlannedFileWrite({
     required this.relativeTarget,
     required this.absolutePath,
@@ -23,9 +28,16 @@ class PlannedFileWrite {
     required this.alreadyExists,
   });
 
+  /// Normalized project-relative destination path.
   final String relativeTarget;
+
+  /// Resolved path inside the project root.
   final String absolutePath;
+
+  /// Verified file bytes to write.
   final Uint8List bytes;
+
+  /// Whether a file already exists at [absolutePath].
   final bool alreadyExists;
 }
 
@@ -43,6 +55,7 @@ class _BackupRecord {
 
 /// Manages contained atomic file writes inside the target Flutter project with rollback support.
 class FileManager {
+  /// Creates a stateless [FileManager].
   const FileManager();
 
   /// Resolves every target inside [projectRoot] (checking symlink escapes) and marks conflicts.
@@ -133,18 +146,26 @@ class FileManager {
   }
 }
 
+/// Tracks written files and restores original contents if installation fails.
 class FileWriteTransaction {
+  /// Creates a rollback transaction rooted at [projectRoot].
   FileWriteTransaction({required this.projectRoot});
 
+  /// Absolute path to the target Flutter project root.
   final String projectRoot;
   final List<_BackupRecord> _records = [];
+
+  /// Project-relative paths newly created during this transaction.
   final List<String> createdTargets = [];
+
+  /// Project-relative paths overwritten during this transaction.
   final List<String> updatedTargets = [];
 
   void _recordBackup(_BackupRecord record) {
     _records.add(record);
   }
 
+  /// Restores any overwritten files and removes newly created files in reverse order.
   void rollback() {
     for (final record in _records.reversed) {
       if (record.existedBefore && record.previousBytes != null) {

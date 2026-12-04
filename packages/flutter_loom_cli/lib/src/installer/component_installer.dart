@@ -10,12 +10,18 @@ import '../security/checksum_verifier.dart';
 import 'file_manager.dart';
 import 'pubspec_manager.dart';
 
+/// Callback executed to run `flutter pub get` inside [workingDirectory].
 typedef PubGetRunner = Future<ProcessResult> Function(String workingDirectory);
 
+/// Exception thrown when running `flutter pub get` exits with a non-zero code.
 class PubGetFailedException implements Exception {
+  /// Creates a `pub get` failure exception with [exitCode] and process [output].
   PubGetFailedException(this.exitCode, this.output);
 
+  /// Process exit code returned by `flutter pub get`.
   final int exitCode;
+
+  /// Combined standard output and error produced by `flutter pub get`.
   final String output;
 
   @override
@@ -23,16 +29,21 @@ class PubGetFailedException implements Exception {
       'flutter pub get failed with exit code $exitCode${output.trim().isNotEmpty ? ':\n$output' : '.'}';
 }
 
+/// Exception thrown when an interactive user declines overwriting existing files.
 class InstallationCanceledException implements Exception {
+  /// Creates a cancellation exception with [reason].
   InstallationCanceledException(this.reason);
 
+  /// Explanation of why installation stopped.
   final String reason;
 
   @override
   String toString() => reason;
 }
 
+/// Result summary returned after installing or dry-running a component.
 class InstallReport {
+  /// Creates an [InstallReport].
   const InstallReport({
     required this.manifest,
     required this.createdFiles,
@@ -42,16 +53,28 @@ class InstallReport {
     required this.ranPubGet,
   });
 
+  /// Resolved component version manifest used for installation.
   final ComponentManifest manifest;
+
+  /// Project-relative paths created (or planned during a dry run).
   final List<String> createdFiles;
+
+  /// Project-relative paths overwritten (or planned during a dry run).
   final List<String> updatedFiles;
+
+  /// Summary of `pubspec.yaml` dependency, asset, shader, and font updates.
   final PubspecUpdateSummary pubspecSummary;
+
+  /// Whether installation ran in `--dry-run` mode without modifying files.
   final bool dryRun;
+
+  /// Whether `flutter pub get` was executed after updating `pubspec.yaml`.
   final bool ranPubGet;
 }
 
 /// Orchestrates component resolution, compatibility checks, verified downloads, and installation.
 class ComponentInstaller {
+  /// Creates a [ComponentInstaller].
   ComponentInstaller({
     required this.client,
     required this.console,
@@ -60,12 +83,24 @@ class ComponentInstaller {
     PubGetRunner? pubGetRunner,
   }) : _pubGetRunner = pubGetRunner ?? _defaultFlutterPubGet;
 
+  /// Registry HTTP client used to fetch manifests and component files.
   final RegistryClient client;
+
+  /// Terminal output and confirmation handler.
   final Console console;
+
+  /// Atomic file writer used inside target Flutter projects.
   final FileManager fileManager;
+
+  /// YAML updater used to merge dependencies, assets, shaders, and fonts.
   final PubspecManager pubspecManager;
   final PubGetRunner _pubGetRunner;
 
+  /// Resolves, verifies, and installs component [slug] into [projectDirectory].
+  ///
+  /// When [dryRun] is `true`, validates compatibility and plans file writes
+  /// without touching disk. When [force] is `true`, overwrites existing files
+  /// without prompting.
   Future<InstallReport> install({
     required String slug,
     required String projectDirectory,

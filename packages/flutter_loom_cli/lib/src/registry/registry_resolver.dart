@@ -7,8 +7,10 @@ import 'registry_models.dart';
 
 /// Resolves component versions cleanly and validates manifest integrity before downloads begin.
 class RegistryResolver {
+  /// Creates a [RegistryResolver] backed by [client].
   RegistryResolver(this.client);
 
+  /// HTTP client used to retrieve index and component manifests.
   final RegistryClient client;
 
   /// Resolves either the requested [version] or the component's current stable `latestVersion`,

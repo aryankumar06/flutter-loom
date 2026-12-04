@@ -6,7 +6,9 @@ import 'package:yaml_edit/yaml_edit.dart';
 import '../registry/registry_models.dart';
 import 'dependency_manager.dart';
 
+/// Summary of dependency and Flutter asset changes planned for `pubspec.yaml`.
 class PubspecUpdateSummary {
+  /// Creates a [PubspecUpdateSummary].
   const PubspecUpdateSummary({
     required this.addedDependencies,
     required this.addedDevDependencies,
@@ -16,20 +18,37 @@ class PubspecUpdateSummary {
     required this.modified,
   });
 
+  /// Packages added under `dependencies`.
   final Map<String, String> addedDependencies;
+
+  /// Packages added under `dev_dependencies`.
   final Map<String, String> addedDevDependencies;
+
+  /// Asset entries added under `flutter.assets`.
   final List<String> addedAssets;
+
+  /// Shader entries added under `flutter.shaders`.
   final List<String> addedShaders;
+
+  /// Font descriptors added under `flutter.fonts`.
   final List<String> addedFonts;
+
+  /// Whether any section of `pubspec.yaml` requires modification.
   final bool modified;
 }
 
+/// Snapshot of `pubspec.yaml` captured before applying updates.
 class PubspecBackup {
+  /// Creates a [PubspecBackup] for [file] with [originalContent].
   PubspecBackup({required this.file, required this.originalContent});
 
+  /// Target `pubspec.yaml` file handle.
   final File file;
+
+  /// Original file text captured before edits.
   final String originalContent;
 
+  /// Restores [originalContent] back to [file].
   void restore() {
     file.writeAsStringSync(originalContent, flush: true);
   }
@@ -38,12 +57,16 @@ class PubspecBackup {
 /// Surgically updates `pubspec.yaml` dependencies, assets, shaders, and fonts while
 /// preserving existing entries, formatting, and user comments.
 class PubspecManager {
+  /// Creates a [PubspecManager] using [dependencyManager].
   const PubspecManager({
     this.dependencyManager = const DependencyManager(),
   });
 
+  /// Dependency planner used to reconcile package constraints.
   final DependencyManager dependencyManager;
 
+  /// Computes the set of missing dependencies, assets, shaders, and fonts
+  /// required by [manifest] relative to [pubspecFile].
   PubspecUpdateSummary planUpdates({
     required File pubspecFile,
     required Map<String, Object?> existingDependencies,

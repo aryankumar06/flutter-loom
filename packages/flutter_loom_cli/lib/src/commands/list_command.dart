@@ -5,6 +5,7 @@ import '../output/console.dart';
 
 /// Lists available components from the Flutter Loom registry.
 class ListCommand extends Command<int> {
+  /// Creates a `list` command instance.
   ListCommand({
     required this.console,
     required this.configResolver,
@@ -16,8 +17,13 @@ class ListCommand extends Command<int> {
     );
   }
 
+  /// Terminal output and prompt helper.
   final Console console;
+
+  /// Callback used to resolve [CliConfig] for this command invocation.
   final ConfigResolver configResolver;
+
+  /// Factory used to build a [RegistryClient] from resolved config.
   final RegistryClientFactory clientFactory;
 
   @override

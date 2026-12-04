@@ -1,33 +1,48 @@
 import 'package:pub_semver/pub_semver.dart';
 
+/// Exception thrown when required package constraints conflict with `pubspec.yaml`.
 class DependencyConflictException implements Exception {
+  /// Creates a dependency conflict error with [message].
   DependencyConflictException(this.message);
 
+  /// Human-readable description of the conflicting constraint.
   final String message;
 
   @override
   String toString() => message;
 }
 
+/// Summary of package dependency changes planned for `pubspec.yaml`.
 class DependencyPlan {
+  /// Creates a [DependencyPlan].
   const DependencyPlan({
     required this.addedDependencies,
     required this.addedDevDependencies,
     required this.alreadySatisfied,
   });
 
+  /// Packages to add under `dependencies`.
   final Map<String, String> addedDependencies;
+
+  /// Packages to add under `dev_dependencies`.
   final Map<String, String> addedDevDependencies;
+
+  /// Required packages already satisfied by existing project constraints.
   final List<String> alreadySatisfied;
 
+  /// Whether at least one new dependency needs to be written to `pubspec.yaml`.
   bool get hasChanges =>
       addedDependencies.isNotEmpty || addedDevDependencies.isNotEmpty;
 }
 
 /// Validates dependency version compatibility without ever silently downgrading user constraints.
 class DependencyManager {
+  /// Creates a stateless [DependencyManager].
   const DependencyManager();
 
+  /// Computes a [DependencyPlan] from existing project dependencies and component requirements.
+  ///
+  /// Throws a [DependencyConflictException] if an existing constraint is incompatible.
   DependencyPlan planChanges({
     required Map<String, Object?> existingDependencies,
     required Map<String, Object?> existingDevDependencies,

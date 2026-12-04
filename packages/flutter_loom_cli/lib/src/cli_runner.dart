@@ -16,11 +16,13 @@ import 'registry/registry_models.dart';
 import 'security/checksum_verifier.dart';
 import 'security/path_validator.dart';
 
+/// Resolves [CliConfig] for a command invocation.
 typedef ConfigResolver = CliConfig Function({
   String? cliRegistry,
   String? workingDirectory,
 });
 
+/// Creates a [RegistryClient] from resolved [config].
 typedef RegistryClientFactory = RegistryClient Function(CliConfig config);
 
 /// Runs the Flutter Loom CLI cleanly in-process or from `bin/flutter_loom.dart`

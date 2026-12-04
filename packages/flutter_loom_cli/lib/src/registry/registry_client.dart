@@ -8,15 +8,22 @@ import 'package:http/http.dart' as http;
 import '../security/path_validator.dart';
 import 'registry_models.dart';
 
+/// Exception thrown when a registry HTTP request returns a non-success status code.
 class RegistryHttpException implements Exception {
+  /// Creates an HTTP exception for [uri] and [statusCode].
   RegistryHttpException({
     required this.uri,
     required this.statusCode,
     this.reasonPhrase,
   });
 
+  /// Endpoint URI that returned the failing HTTP status.
   final Uri uri;
+
+  /// HTTP response status code.
   final int statusCode;
+
+  /// Optional HTTP reason phrase returned by the server.
   final String? reasonPhrase;
 
   @override
@@ -24,30 +31,45 @@ class RegistryHttpException implements Exception {
       'HTTP $statusCode fetching $uri${reasonPhrase != null && reasonPhrase!.isNotEmpty ? ' ($reasonPhrase)' : ''}.';
 }
 
+/// Exception thrown when network connectivity or timeouts prevent reaching the registry.
 class RegistryNetworkException implements Exception {
+  /// Creates a network error with [message].
   RegistryNetworkException(this.message);
 
+  /// Human-readable description of the connectivity failure.
   final String message;
 
   @override
   String toString() => message;
 }
 
+/// Exception thrown when a requested component [slug] is absent from the registry.
 class ComponentNotFoundException implements Exception {
+  /// Creates a missing component exception for [slug] at [uri].
   ComponentNotFoundException(this.slug, this.uri);
 
+  /// Slug of the missing component.
   final String slug;
+
+  /// Registry manifest URI that returned HTTP 404.
   final Uri uri;
 
   @override
   String toString() => 'Component "$slug" was not found in registry ($uri).';
 }
 
+/// Exception thrown when a specific component [version] is absent from the registry.
 class VersionNotFoundException implements Exception {
+  /// Creates a missing version exception for [slug] and [version] at [uri].
   VersionNotFoundException(this.slug, this.version, this.uri);
 
+  /// Component slug whose version could not be found.
   final String slug;
+
+  /// Requested semantic version string.
   final String version;
+
+  /// Versioned manifest URI that returned HTTP 404.
   final Uri uri;
 
   @override
@@ -57,6 +79,7 @@ class VersionNotFoundException implements Exception {
 
 /// HTTP client for fetching static JSON endpoints and component assets from a Flutter Loom registry.
 class RegistryClient {
+  /// Creates a [RegistryClient] targeting [baseUri].
   RegistryClient({
     required this.baseUri,
     http.Client? httpClient,
@@ -64,20 +87,28 @@ class RegistryClient {
   })  : _client = httpClient ?? http.Client(),
         _ownsClient = httpClient == null;
 
+  /// Base URI of the remote or local registry mirror.
   final Uri baseUri;
+
+  /// Maximum duration allowed for individual HTTP GET requests.
   final Duration timeout;
   final http.Client _client;
   final bool _ownsClient;
 
+  /// Resolves a registry [relativeEndpointPath] cleanly against [baseUri].
   Uri endpointFor(String relativeEndpointPath) =>
       PathValidator.resolveDownloadUri(relativeEndpointPath, baseUri);
 
+  /// Fetches and parses `/r/registry.json` from [baseUri].
   Future<RegistryIndex> fetchRegistryIndex() async {
     final uri = endpointFor('/r/registry.json');
     final jsonMap = await _getJsonMap(uri);
     return RegistryIndex.fromJson(jsonMap);
   }
 
+  /// Fetches the latest stable manifest for [slug].
+  ///
+  /// Throws a [ComponentNotFoundException] when the registry returns HTTP 404.
   Future<ComponentManifest> fetchLatestManifest(String slug) async {
     PathValidator.validateSlug(slug);
     final uri = endpointFor('/r/components/$slug.json');
@@ -92,6 +123,9 @@ class RegistryClient {
     }
   }
 
+  /// Fetches the immutable manifest for [slug] at [version].
+  ///
+  /// Throws a [VersionNotFoundException] when the registry returns HTTP 404.
   Future<ComponentManifest> fetchVersionManifest(
       String slug, String version) async {
     PathValidator.validateSlug(slug);
@@ -108,6 +142,7 @@ class RegistryClient {
     }
   }
 
+  /// Downloads raw file bytes from [downloadUrl] after same-origin validation.
   Future<Uint8List> downloadFileBytes(String downloadUrl) async {
     final uri = PathValidator.resolveDownloadUri(downloadUrl, baseUri);
     final response = await _sendGet(uri);
@@ -164,6 +199,7 @@ class RegistryClient {
     }
   }
 
+  /// Closes the underlying HTTP client if it was created by [RegistryClient.new].
   void close() {
     if (_ownsClient) {
       _client.close();

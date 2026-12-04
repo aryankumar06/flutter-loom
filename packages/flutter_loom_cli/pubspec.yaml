@@ -1,6 +1,6 @@
 name: flutter_loom_cli
 description: Official Dart CLI for discovering and installing UI components from the Flutter Loom registry.
-version: 0.1.0
+version: 0.1.1
 homepage: https://flutterloom.in
 repository: https://github.com/aryankumar06/flutter-loom/tree/main/packages/flutter_loom_cli
 issue_tracker: https://github.com/aryankumar06/flutter-loom/issues

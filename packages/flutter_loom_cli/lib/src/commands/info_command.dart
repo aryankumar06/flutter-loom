@@ -6,6 +6,7 @@ import '../registry/registry_resolver.dart';
 
 /// Displays complete manifest metadata for a single component.
 class InfoCommand extends Command<int> {
+  /// Creates an `info` command instance.
   InfoCommand({
     required this.console,
     required this.configResolver,
@@ -24,8 +25,13 @@ class InfoCommand extends Command<int> {
       );
   }
 
+  /// Terminal output and prompt helper.
   final Console console;
+
+  /// Callback used to resolve [CliConfig] for this command invocation.
   final ConfigResolver configResolver;
+
+  /// Factory used to build a [RegistryClient] from resolved config.
   final RegistryClientFactory clientFactory;
 
   @override

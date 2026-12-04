@@ -12,11 +12,14 @@ export const siteConfig = {
     'Open-source Flutter UI component discovery platform. Explore animations, effects, shaders, and Material 3 widgets with copyable Dart code and agent prompts.',
   url: 'https://flutterloom.in',
   registryUrl: 'https://flutterloom.in/r',
+  contactEmail: 'contact@flutterloom.in',
+  creatorEmail: 'workingforaryan@gmail.com',
   githubUrl: 'https://github.com/aryankumar06/flutter-loom',
+  discussionsUrl: 'https://github.com/aryankumar06/flutter-loom/discussions',
   issuesUrl: 'https://github.com/aryankumar06/flutter-loom/issues',
   navLinks: [
     { label: 'Explore', href: '/explore' },
-    { label: 'Categories', href: '/explore#categories' },
+    { label: 'Community', href: '/community' },
     { label: 'Documentation', href: '/docs' },
     { label: 'Contribute', href: '/contribute' },
     {
@@ -28,7 +31,7 @@ export const siteConfig = {
   footerLinks: {
     platform: [
       { label: 'Explore components', href: '/explore' },
-      { label: 'Categories', href: '/explore#categories' },
+      { label: 'Community', href: '/community' },
       { label: 'Documentation', href: '/docs' },
       { label: 'Contribute', href: '/contribute' },
     ] satisfies NavItem[],
@@ -36,6 +39,11 @@ export const siteConfig = {
       {
         label: 'GitHub repository',
         href: 'https://github.com/aryankumar06/flutter-loom',
+        external: true,
+      },
+      {
+        label: 'GitHub Discussions',
+        href: 'https://github.com/aryankumar06/flutter-loom/discussions',
         external: true,
       },
       {

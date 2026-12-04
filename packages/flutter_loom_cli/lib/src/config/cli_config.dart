@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 /// Version of the `flutter_loom_cli` package.
-const String cliVersion = '0.1.0';
+const String cliVersion = '0.1.1';
 
 /// Official production registry base URL.
 const String defaultRegistryUrl = 'https://flutterloom.in/r';
@@ -15,9 +15,12 @@ const String registryEnvVar = 'FLUTTER_LOOM_REGISTRY';
 /// File name for project-level or user-level CLI configuration.
 const String localConfigFileName = '.flutter_loom.json';
 
+/// Exception thrown when CLI configuration files or registry URLs are invalid.
 class CliConfigException implements Exception {
+  /// Creates a configuration error with [message].
   CliConfigException(this.message);
 
+  /// Human-readable description of the configuration failure.
   final String message;
 
   @override
@@ -26,14 +29,20 @@ class CliConfigException implements Exception {
 
 /// Runtime configuration resolved from CLI flags, environment, config files, and defaults.
 class CliConfig {
+  /// Creates a resolved CLI configuration instance.
   const CliConfig({
     required this.registryUri,
     this.httpTimeout = const Duration(seconds: 20),
     this.configSource = 'default',
   });
 
+  /// Normalized base URI of the Flutter Loom registry.
   final Uri registryUri;
+
+  /// Timeout applied to outbound HTTP registry requests.
   final Duration httpTimeout;
+
+  /// Description of which override or default supplied [registryUri].
   final String configSource;
 
   /// Resolves CLI configuration in precedence order:

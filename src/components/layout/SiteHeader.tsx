@@ -30,6 +30,7 @@ export function SiteHeader() {
             !item.external &&
             (pathname === item.href ||
               (item.href.startsWith('/explore') && pathname === '/explore') ||
+              (item.href === '/community' && pathname.startsWith('/community')) ||
               (item.href === '/docs' && pathname.startsWith('/docs')) ||
               (item.href === '/contribute' && pathname.startsWith('/contribute')));
 

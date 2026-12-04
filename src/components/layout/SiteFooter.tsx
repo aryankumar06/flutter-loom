@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, Github, Mail } from 'lucide-react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 import { siteConfig } from '@/lib/config/site';
 
 export function SiteFooter() {
@@ -11,33 +11,32 @@ export function SiteFooter() {
             {siteConfig.name}
           </Link>
           <p className="site-footer-copy">
-            Open-source Flutter component registry and discovery platform built by{' '}
-            <strong className="font-medium text-foreground">{siteConfig.creator}</strong>.
+            Open-source Flutter component registry and discovery platform for Material 3
+            architecture, interactive widgets, and developer tooling.
           </p>
           <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            Flutter UI &amp; design systems developer focused on Material 3 architecture,
-            interactive widgets, and developer tooling.
+            For partnerships, sponsorships, or business inquiries, reach us at{' '}
+            <a
+              href={`mailto:${siteConfig.contactEmail}?subject=Flutter%20Loom%20Business%20Inquiry`}
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              {siteConfig.contactEmail}
+            </a>
+            .
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <a
-              href="mailto:workingforaryan@gmail.com?subject=Flutter%20Loom%20Inquiry"
+              href={`mailto:${siteConfig.contactEmail}?subject=Flutter%20Loom%20Business%20Inquiry`}
               className="empty-state-primary"
             >
               <Mail size={13} strokeWidth={1.8} />
-              <span>Contact us</span>
+              <span>Business contact</span>
             </a>
-            <a
-              href="https://github.com/aryankumar06"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="empty-state-btn"
-              aria-label="Aryan Kumar on GitHub"
-            >
-              <Github size={13} strokeWidth={1.8} />
-              <span>@aryankumar06</span>
+            <Link href="/community" className="empty-state-btn">
+              <span>Join Community</span>
               <ArrowUpRight size={12} strokeWidth={1.7} />
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -53,18 +52,8 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <p className="site-footer-heading">Developer &amp; Socials</p>
+            <p className="site-footer-heading">Community &amp; Contact</p>
             <ul>
-              <li>
-                <a
-                  href="https://github.com/aryankumar06"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub profile
-                  <ArrowUpRight size={12} strokeWidth={1.7} />
-                </a>
-              </li>
               {siteConfig.footerLinks.community.map((item) => (
                 <li key={item.label}>
                   <a href={item.href} target="_blank" rel="noopener noreferrer">
@@ -74,8 +63,15 @@ export function SiteFooter() {
                 </li>
               ))}
               <li>
-                <a href="mailto:workingforaryan@gmail.com?subject=Flutter%20Loom%20Inquiry">
-                  workingforaryan@gmail.com
+                <a
+                  href={`mailto:${siteConfig.contactEmail}?subject=Flutter%20Loom%20Business%20Inquiry`}
+                >
+                  {siteConfig.contactEmail}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${siteConfig.creatorEmail}?subject=Flutter%20Loom%20Inquiry`}>
+                  {siteConfig.creatorEmail}
                 </a>
               </li>
             </ul>
@@ -85,7 +81,17 @@ export function SiteFooter() {
 
       <div className="site-footer-bottom">
         <span>{siteConfig.name}</span>
-        <span>Built by {siteConfig.creator}</span>
+        <span>
+          Maintained by{' '}
+          <a
+            href="https://github.com/aryankumar06"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-4 hover:underline"
+          >
+            {siteConfig.creator}
+          </a>
+        </span>
       </div>
     </footer>
   );

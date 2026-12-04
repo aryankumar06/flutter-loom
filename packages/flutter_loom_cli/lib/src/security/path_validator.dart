@@ -2,9 +2,12 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+/// Exception thrown when a path, slug, extension, symlink, or URL fails safety checks.
 class SecurityPathException implements Exception {
+  /// Creates a path security error with [message].
   SecurityPathException(this.message);
 
+  /// Human-readable explanation of the rejected path or URL.
   final String message;
 
   @override
@@ -15,6 +18,7 @@ class SecurityPathException implements Exception {
 class PathValidator {
   const PathValidator._();
 
+  /// Allowed top-level target folders inside a consumer Flutter project.
   static const List<String> permittedTargetPrefixes = [
     'lib/',
     'assets/',
@@ -22,6 +26,7 @@ class PathValidator {
     'fonts/',
   ];
 
+  /// File extensions rejected regardless of declared file type.
   static const Set<String> blockedExtensions = {
     '.sh',
     '.bash',
@@ -53,6 +58,7 @@ class PathValidator {
     '.rpm',
   };
 
+  /// Mapping from manifest file `type` values to permitted file extensions.
   static const Map<String, Set<String>> allowedExtensionsByType = {
     'dart': {'.dart'},
     'asset': {
@@ -73,6 +79,9 @@ class PathValidator {
   static final RegExp _drivePrefixRegex = RegExp(r'^[a-zA-Z]:');
   static final RegExp _safeSlugRegex = RegExp(r'^[a-z0-9]+(?:-[a-z0-9]+)*$');
 
+  /// Validates that [slug] uses lowercase kebab-case characters only.
+  ///
+  /// Throws a [SecurityPathException] if [slug] fails validation.
   static void validateSlug(String slug) {
     if (!_safeSlugRegex.hasMatch(slug)) {
       throw SecurityPathException(

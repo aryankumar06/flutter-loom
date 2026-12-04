@@ -6,18 +6,24 @@ import 'package:yaml/yaml.dart';
 
 import '../registry/registry_models.dart';
 
+/// Exception thrown when the target directory is not a valid Flutter project.
 class FlutterProjectException implements Exception {
+  /// Creates a Flutter project validation error with [message].
   FlutterProjectException(this.message);
 
+  /// Human-readable description of the validation failure.
   final String message;
 
   @override
   String toString() => message;
 }
 
+/// Exception thrown when project SDK constraints are incompatible with a component.
 class SdkCompatibilityException implements Exception {
+  /// Creates an SDK compatibility error with [message].
   SdkCompatibilityException(this.message);
 
+  /// Human-readable description of the version constraint mismatch.
   final String message;
 
   @override
@@ -26,6 +32,7 @@ class SdkCompatibilityException implements Exception {
 
 /// Inspects and validates the local Flutter project rooted at [rootDir].
 class FlutterProject {
+  /// Creates a validated [FlutterProject] descriptor.
   FlutterProject({
     required this.rootDir,
     required this.pubspecFile,
@@ -36,14 +43,31 @@ class FlutterProject {
     required this.devDependencies,
   });
 
+  /// Normalized absolute path to the Flutter project root directory.
   final String rootDir;
+
+  /// Reference to the project's `pubspec.yaml` file.
   final File pubspecFile;
+
+  /// Package name declared in [pubspecFile].
   final String packageName;
+
+  /// Parsed Dart SDK constraint from `environment.sdk`.
   final VersionConstraint dartSdkConstraint;
+
+  /// Optional parsed Flutter SDK constraint from `environment.flutter`.
   final VersionConstraint? flutterSdkConstraint;
+
+  /// Map of entries parsed from the project's `dependencies` section.
   final Map<String, Object?> dependencies;
+
+  /// Map of entries parsed from the project's `dev_dependencies` section.
   final Map<String, Object?> devDependencies;
 
+  /// Loads and validates the Flutter project located at [directoryPath].
+  ///
+  /// Throws a [FlutterProjectException] when `pubspec.yaml` is missing,
+  /// malformed, or does not reference the Flutter SDK.
   static FlutterProject load(String directoryPath) {
     final normalizedRoot = p.normalize(p.absolute(directoryPath));
     final pubspecFile = File(p.join(normalizedRoot, 'pubspec.yaml'));

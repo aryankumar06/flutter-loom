@@ -1,3 +1,7 @@
+## 0.1.1
+
+- Added comprehensive `///` Dartdoc API documentation across `flutter_loom_cli` libraries, models, exceptions, installer components, and commands (`public_member_api_docs` compliant).
+
 ## 0.1.0
 
 - Initial release of `flutter_loom_cli` supporting `list`, `info`, and `add` commands against the static Flutter Loom JSON registry.

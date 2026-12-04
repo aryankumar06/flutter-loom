@@ -1,3 +1,7 @@
+/// Official Dart CLI library for discovering and installing UI components
+/// from a static Flutter Loom JSON registry.
+library;
+
 export 'src/cli_runner.dart';
 export 'src/config/cli_config.dart';
 export 'src/installer/component_installer.dart';
