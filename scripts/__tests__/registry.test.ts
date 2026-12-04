@@ -119,11 +119,12 @@ afterEach(() => {
 });
 
 describe('Flutter Loom Component Registry', () => {
-  it('validates the canonical inbox-screen registry in the repository', () => {
+  it('validates the canonical components in the repository registry', () => {
     const result = validateRegistry(process.cwd());
     assert.equal(result.valid, true, `Expected repo registry to validate, got: ${result.errors.join('; ')}`);
-    assert.equal(result.components.length, 1);
-    assert.equal(result.components[0]?.manifest.slug, 'inbox-screen');
+    const slugs = result.components.map((entry) => entry.manifest.slug);
+    assert.ok(slugs.includes('inbox-screen'));
+    assert.ok(slugs.includes('gooey-input'));
   });
 
   it('validates a compliant component manifest and detects demo widget class', () => {

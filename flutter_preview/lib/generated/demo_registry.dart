@@ -3,11 +3,14 @@
 
 import 'package:flutter/widgets.dart';
 
-import 'components/inbox_screen/demo.dart' as preview_0;
+import 'components/gooey_input/demo.dart' as preview_0;
+import 'components/inbox_screen/demo.dart' as preview_1;
 
 typedef PreviewDemoBuilder = Widget Function({bool initialLightMode});
 
 final Map<String, PreviewDemoBuilder> demoRegistry = {
+  'gooey-input': ({bool initialLightMode = false}) =>
+      preview_0.GooeyInputDemo(initialLightMode: initialLightMode),
   'inbox-screen': ({bool initialLightMode = false}) =>
-      preview_0.InboxScreenDemo(initialLightMode: initialLightMode),
+      preview_1.InboxScreenDemo(initialLightMode: initialLightMode),
 };

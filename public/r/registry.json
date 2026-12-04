@@ -1,8 +1,68 @@
 {
   "schemaVersion": "1.0.0",
   "registryVersion": "1.0.0",
-  "componentCount": 1,
+  "componentCount": 2,
   "items": [
+    {
+      "name": "Gooey Input",
+      "slug": "gooey-input",
+      "version": "1.0.0",
+      "latestVersion": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "manifestUrl": "/r/components/gooey-input/1.0.0.json",
+          "publishedAt": "2026-12-04"
+        }
+      ],
+      "summary": "Expandable gooey search pill with spring physics and liquid metaball bubble detachment.",
+      "description": "A zero-dependency, reusable Flutter search control inspired by liquid SVG metaball transitions. Features a compact pill that expands with spring physics while detaching a circular search icon bubble bridged in real time via a CustomPainter bezier neck.",
+      "author": {
+        "name": "Aryan Kumar",
+        "github": "aryankumar06"
+      },
+      "license": "MIT",
+      "categories": [
+        "animations",
+        "buttons-controls",
+        "creative-interactions"
+      ],
+      "subcategory": "Search & Inputs",
+      "tags": [
+        "search",
+        "gooey",
+        "metaball",
+        "spring",
+        "input",
+        "micro-interaction",
+        "custom-painter"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "web",
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "requirements": {
+        "flutter": ">=3.27.0",
+        "dart": ">=3.6.0"
+      },
+      "dependencies": {},
+      "preview": {
+        "route": "gooey-input",
+        "demoEntrypoint": "files/demo.dart",
+        "demoWidget": "GooeyInputDemo",
+        "demoUrl": "/flutter-preview/index.html?component=gooey-input",
+        "screenshot": "/r/files/gooey-input/1.0.0/preview.png",
+        "video": null
+      },
+      "manifestUrl": "/r/components/gooey-input.json",
+      "versionManifestUrl": "/r/components/gooey-input/1.0.0.json",
+      "publishedAt": "2026-12-04",
+      "featured": true
+    },
     {
       "name": "Inbox Screen",
       "slug": "inbox-screen",

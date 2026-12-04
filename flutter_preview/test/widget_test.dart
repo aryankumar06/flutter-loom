@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_loom_preview/generated/components/gooey_input/component.dart';
 import 'package:flutter_loom_preview/generated/components/inbox_screen/component.dart';
 import 'package:flutter_loom_preview/generated/components/inbox_screen/demo.dart';
 import 'package:flutter_loom_preview/generated/demo_registry.dart';
@@ -78,5 +79,30 @@ void main() {
 
     expect(find.text('Maya Lin'), findsOneWidget);
     expect(find.text('Aryan Kumar'), findsNothing);
+  });
+
+  testWidgets('Generated demoRegistry resolves gooey-input preview route', (
+    WidgetTester tester,
+  ) async {
+    expect(demoRegistry.containsKey('gooey-input'), isTrue);
+
+    await tester.pumpWidget(
+      const FlutterLoomPreviewApp(componentSlug: 'gooey-input'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GooeyInput), findsOneWidget);
+    expect(find.text('Collapsed'), findsOneWidget);
+
+    await tester.tap(find.byType(GooeyInput));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Expanded'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Shader');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ocean Silk Shader'), findsOneWidget);
+    expect(find.text('Inbox Screen'), findsNothing);
   });
 }

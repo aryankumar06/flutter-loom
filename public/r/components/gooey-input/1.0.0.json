@@ -1,0 +1,91 @@
+{
+  "$schema": "../../schemas/component.schema.json",
+  "schemaVersion": "1.0.0",
+  "name": "Gooey Input",
+  "slug": "gooey-input",
+  "version": "1.0.0",
+  "latestVersion": "1.0.0",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "manifestUrl": "/r/components/gooey-input/1.0.0.json",
+      "publishedAt": "2026-12-04"
+    }
+  ],
+  "manifestUrl": "/r/components/gooey-input.json",
+  "versionManifestUrl": "/r/components/gooey-input/1.0.0.json",
+  "summary": "Expandable gooey search pill with spring physics and liquid metaball bubble detachment.",
+  "description": "A zero-dependency, reusable Flutter search control inspired by liquid SVG metaball transitions. Features a compact pill that expands with spring physics while detaching a circular search icon bubble bridged in real time via a CustomPainter bezier neck.",
+  "author": {
+    "name": "Aryan Kumar",
+    "github": "aryankumar06"
+  },
+  "license": "MIT",
+  "categories": [
+    "animations",
+    "buttons-controls",
+    "creative-interactions"
+  ],
+  "subcategory": "Search & Inputs",
+  "tags": [
+    "search",
+    "gooey",
+    "metaball",
+    "spring",
+    "input",
+    "micro-interaction",
+    "custom-painter"
+  ],
+  "requirements": {
+    "flutter": ">=3.27.0",
+    "dart": ">=3.6.0"
+  },
+  "platforms": [
+    "android",
+    "ios",
+    "web",
+    "macos",
+    "windows",
+    "linux"
+  ],
+  "dependencies": {},
+  "files": [
+    {
+      "source": "files/component.dart",
+      "target": "lib/widgets/gooey_input/component.dart",
+      "type": "dart",
+      "installable": true,
+      "url": "/r/files/gooey-input/1.0.0/component.dart",
+      "sha256": "2e32194bd25dca2aad0bf3af3c9ca895365da3a54b4c5df23f74a20e6b1fba94",
+      "sizeBytes": 22075
+    },
+    {
+      "source": "files/demo.dart",
+      "target": "lib/widgets/gooey_input/demo.dart",
+      "type": "dart",
+      "installable": false,
+      "url": "/r/files/gooey-input/1.0.0/demo.dart",
+      "sha256": "54dcf4a1b7c92b3299706e6215fb711d84a94424b18dbed2778f83522d9514f1",
+      "sizeBytes": 10316
+    }
+  ],
+  "pubspec": {
+    "assets": [],
+    "shaders": [],
+    "fonts": []
+  },
+  "installNotes": "Drop GooeyInput(placeholder: 'Search...', onValueChanged: (q) {}) anywhere in your widget tree. Supports controlled values, external TextEditingController/FocusNode, custom GooeyInputStyle colors, and zero external dependencies.",
+  "publishedAt": "2026-12-04",
+  "featured": true,
+  "relatedSlugs": [
+    "inbox-screen"
+  ],
+  "preview": {
+    "route": "gooey-input",
+    "demoEntrypoint": "files/demo.dart",
+    "demoWidget": "GooeyInputDemo",
+    "demoUrl": "/flutter-preview/index.html?component=gooey-input",
+    "screenshot": "/r/files/gooey-input/1.0.0/preview.png",
+    "video": null
+  }
+}
