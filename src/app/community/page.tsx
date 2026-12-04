@@ -30,15 +30,19 @@ export const metadata: Metadata = {
 const UPCOMING_CHAT_SPACES = [
   {
     name: 'Discord Server',
-    status: 'Launching soon',
+    status: 'Live',
+    href: siteConfig.discordUrl,
+    ctaLabel: 'Join Discord',
     description:
       'Real-time community hangout for Flutter UI creators, shader experiments, component feedback loops, and CLI troubleshooting.',
     channels: ['#announcements', '#component-showcase', '#shader-lab', '#cli-support'],
-    note: 'Invite link will be published here and announced in GitHub Discussions once community onboarding opens.',
+    note: 'Open now for component creators, UI feedback, and Flutter Loom support.',
   },
   {
     name: 'Slack Workspace',
     status: 'Planned',
+    href: null,
+    ctaLabel: null,
     description:
       'Async engineering workspace for registry maintainers, design-system teams, and studio contributors shipping production Flutter kits.',
     channels: ['#general', '#registry-maintainers', '#release-ops', '#design-systems'],
@@ -93,7 +97,7 @@ export default function CommunityPage() {
         kicker="Developer Network"
         title="Flutter Loom"
         emphasis="Community."
-        description="A home for Flutter UI engineers, shader authors, and design-system builders. Join GitHub Discussions today while we prepare dedicated Discord and Slack spaces."
+        description="A home for Flutter UI engineers, shader authors, and design-system builders. Join our Discord server and GitHub Discussions today while we prepare Slack."
       />
 
       <div className="subpage-container space-y-10">
@@ -122,20 +126,20 @@ export default function CommunityPage() {
           ))}
         </section>
 
-        {/* Future real-time community hubs: Discord & Slack */}
-        <section className="space-y-4 border-t border-border pt-8" aria-label="Upcoming chat spaces">
+        {/* Real-time community hubs: Discord & Slack */}
+        <section className="space-y-4 border-t border-border pt-8" aria-label="Chat spaces">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                 Real-Time Spaces
               </p>
               <h2 className="mt-1 text-lg font-semibold text-foreground">
-                Discord &amp; Slack (Coming Next)
+                Discord &amp; Slack
               </h2>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] text-muted-foreground">
               <Users size={12} className="text-[#083da9]" />
-              Open invites opening soon
+              Discord live · Slack planned
             </span>
           </div>
 
@@ -151,7 +155,13 @@ export default function CommunityPage() {
                       <MessageSquare size={16} strokeWidth={1.7} className="text-[#083da9]" />
                       <h3 className="text-base font-semibold text-foreground">{hub.name}</h3>
                     </div>
-                    <span className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
+                        hub.href
+                          ? 'border-[#083da9]/30 bg-[#083da9]/10 text-[#083da9]'
+                          : 'border-border text-muted-foreground'
+                      }`}
+                    >
                       {hub.status}
                     </span>
                   </div>
@@ -173,9 +183,20 @@ export default function CommunityPage() {
                   </div>
                 </div>
 
-                <p className="mt-5 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-                  {hub.note}
-                </p>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                  <p className="text-xs leading-relaxed text-muted-foreground">{hub.note}</p>
+                  {hub.href && hub.ctaLabel && (
+                    <a
+                      href={hub.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="empty-state-primary shrink-0"
+                    >
+                      <span>{hub.ctaLabel}</span>
+                      <ArrowUpRight size={13} strokeWidth={1.7} />
+                    </a>
+                  )}
+                </div>
               </article>
             ))}
           </div>

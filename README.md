@@ -100,7 +100,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [flutterloom.in/contribute](https://
 
 ## Community & Contact
 
-- **Community hub:** https://flutterloom.in/community *(GitHub Discussions live today; Discord & Slack launching next)*
+- **Community hub:** https://flutterloom.in/community *(Slack planned next)*
+- **Discord server:** https://discord.gg/qBGhmg2N
 - **Discussions & Proposals:** [GitHub Discussions](https://github.com/aryankumar06/flutter-loom/discussions) · [Issues](https://github.com/aryankumar06/flutter-loom/issues)
 - **Roadmap:** [ROADMAP.md](ROADMAP.md)
 - **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)

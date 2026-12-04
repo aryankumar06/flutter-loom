@@ -16,6 +16,7 @@ export const siteConfig = {
   creatorEmail: 'workingforaryan@gmail.com',
   githubUrl: 'https://github.com/aryankumar06/flutter-loom',
   discussionsUrl: 'https://github.com/aryankumar06/flutter-loom/discussions',
+  discordUrl: 'https://discord.gg/qBGhmg2N',
   issuesUrl: 'https://github.com/aryankumar06/flutter-loom/issues',
   navLinks: [
     { label: 'Explore', href: '/explore' },
@@ -36,6 +37,11 @@ export const siteConfig = {
       { label: 'Contribute', href: '/contribute' },
     ] satisfies NavItem[],
     community: [
+      {
+        label: 'Discord community',
+        href: 'https://discord.gg/qBGhmg2N',
+        external: true,
+      },
       {
         label: 'GitHub repository',
         href: 'https://github.com/aryankumar06/flutter-loom',
