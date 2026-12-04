@@ -594,6 +594,88 @@ p {
   border-color: #083da9;
 }
 
+/* Subtle Blueprint Editorial Philosophy Frame */
+.philosophy-band {
+  background: var(--paper);
+  padding: 56px 5.8vw 48px;
+}
+
+.philosophy-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.philosophy-frame {
+  position: relative;
+  border: 1px solid rgba(8, 61, 169, 0.28);
+  background: rgba(255, 255, 255, 0.56);
+  padding: clamp(28px, 4vw, 48px) clamp(24px, 4.5vw, 56px);
+}
+
+.philosophy-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(13, 23, 38, 0.14) 1px, transparent 1px);
+  background-size: 8px 8px;
+  opacity: 0.65;
+}
+
+.philosophy-corner {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #083da9;
+  z-index: 2;
+}
+
+.philosophy-corner-tl {
+  top: -3.5px;
+  left: -3.5px;
+}
+
+.philosophy-corner-tr {
+  top: -3.5px;
+  right: -3.5px;
+}
+
+.philosophy-corner-bl {
+  bottom: -3.5px;
+  left: -3.5px;
+}
+
+.philosophy-corner-br {
+  bottom: -3.5px;
+  right: -3.5px;
+}
+
+.philosophy-content {
+  position: relative;
+  z-index: 1;
+  max-width: 820px;
+}
+
+.philosophy-kicker {
+  margin: 0 0 14px;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: #083da9;
+}
+
+.philosophy-quote {
+  margin: 0;
+  font-family: var(--font-outfit), var(--font-dm-sans), sans-serif;
+  font-size: clamp(26px, 3.6vw, 44px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #0d1726;
+}
+
+.philosophy-light {
+  font-weight: 200;
+  color: rgba(13, 23, 38, 0.72);
+}
+
 /* Rich Developer Footer */
 .site-footer {
   background: var(--paper);

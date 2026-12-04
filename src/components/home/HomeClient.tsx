@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { ArrowRight, MousePointer2 } from 'lucide-react';
 import { SilkBlendBackdrop } from '@/components/SilkBlendBackdrop';
+import { DesignPhilosophyFrame } from '@/components/common/DesignPhilosophyFrame';
 import { useTheme } from '@/components/providers/ThemeProvider';
 
 const HANDLE_PADDING = 5;
@@ -213,6 +214,8 @@ export function HomeClient() {
           </div>
         </div>
       </section>
+
+      <DesignPhilosophyFrame />
     </main>
   );
 }
