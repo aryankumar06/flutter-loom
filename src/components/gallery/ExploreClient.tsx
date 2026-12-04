@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 import { CategoryIcon } from '@/components/common/CategoryIcon';
 import { ComponentCard } from '@/components/gallery/ComponentCard';
 import { GalleryEmptyState } from '@/components/gallery/GalleryEmptyState';
+import { CopyCode } from '@/components/ui/copy-code-button';
 import { componentCategories } from '@/lib/registry/categories';
 import { extractTagsFromItems, filterRegistryItems } from '@/lib/registry/filter';
 import type {
@@ -87,6 +88,15 @@ export function ExploreClient({ initialItems }: { initialItems: RegistryIndexIte
 
   return (
     <div className="subpage-container space-y-12">
+      <CopyCode
+        title="CLI Quick Setup"
+        commands={[
+          { label: 'Setup CLI', command: 'dart pub global activate flutter_loom_cli' },
+          { label: 'List components', command: 'flutter_loom list' },
+          { label: 'Install example', command: 'flutter_loom add gooey-input' },
+        ]}
+      />
+
       {/* Search & Sort Controls */}
       <div className="flex flex-col gap-3 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
         <label className="flex flex-1 items-center gap-2.5 rounded-md border border-border bg-background px-3 py-2 text-sm">

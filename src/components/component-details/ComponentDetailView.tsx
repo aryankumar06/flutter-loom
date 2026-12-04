@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { CodeBlock } from '@/components/common/CodeBlock';
 import { ComponentStatsBadges } from '@/components/common/ComponentStatsBadges';
+import { CopyCode } from '@/components/ui/copy-code-button';
 import { ComponentCard } from '@/components/gallery/ComponentCard';
 import { buildAiPromptFromManifest, formatPlatformLabel } from '@/lib/registry/prompt';
 import { downloadRegistryFile, triggerBrowserDownload } from '@/lib/registry/download';
@@ -250,6 +251,19 @@ export function ComponentDetailView({
           </button>
         </div>
       </div>
+
+      <CopyCode
+        title="Install via CLI"
+        commands={[
+          { label: 'Add component', command: `flutter_loom add ${manifest.slug}` },
+          { label: 'Setup CLI', command: 'dart pub global activate flutter_loom_cli' },
+          {
+            label: 'Without PATH',
+            command: `dart pub global run flutter_loom_cli:flutter_loom add ${manifest.slug}`,
+          },
+        ]}
+        onCopy={() => recordComponentDownload(manifest.slug)}
+      />
 
       {/* Preview stage */}
       <section

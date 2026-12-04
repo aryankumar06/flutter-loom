@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import { CodeBlock } from '@/components/common/CodeBlock';
 import { SubpageHero } from '@/components/layout/SubpageHero';
+import { CopyCode } from '@/components/ui/copy-code-button';
 
 export const metadata: Metadata = {
   title: 'Documentation',
@@ -147,6 +148,29 @@ export default function DocsPage() {
           </aside>
 
           <div className="space-y-12">
+            <section aria-label="CLI installation" className="space-y-2.5">
+              <p className="text-sm text-muted-foreground">
+                Install the published CLI globally from{' '}
+                <a
+                  href="https://pub.dev/packages/flutter_loom_cli"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  pub.dev
+                </a>{' '}
+                and add any component in one command:
+              </p>
+              <CopyCode
+                title="Flutter Loom CLI Setup"
+                commands={[
+                  { label: 'Install CLI', command: 'dart pub global activate flutter_loom_cli' },
+                  { label: 'List components', command: 'flutter_loom list' },
+                  { label: 'Add component', command: 'flutter_loom add <slug>' },
+                ]}
+              />
+            </section>
+
             <section id="architecture" className="scroll-mt-24 space-y-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="text-xl font-semibold tracking-tight text-foreground">
