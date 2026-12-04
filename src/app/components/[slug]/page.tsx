@@ -51,6 +51,12 @@ export async function generateMetadata({
           }
         : {}),
     },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${manifest.name} v${manifest.latestVersion} | Flutter Loom`,
+      description: manifest.summary,
+      images: [manifest.preview.screenshot ?? '/og-hero.jpg'],
+    },
   };
 }
 

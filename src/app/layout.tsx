@@ -75,10 +75,10 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: '/r/files/inbox-screen/1.0.0/preview.png',
-        width: 1280,
-        height: 800,
-        alt: 'Flutter Loom UI component registry preview',
+        url: '/og-hero.jpg',
+        width: 1024,
+        height: 640,
+        alt: 'Flutter Loom — Open-source Flutter component registry hero preview',
       },
     ],
   },
@@ -86,7 +86,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${siteConfig.name} | ${siteConfig.tagline}`,
     description: siteConfig.description,
-    images: ['/r/files/inbox-screen/1.0.0/preview.png'],
+    images: ['/og-hero.jpg'],
   },
 };
 
