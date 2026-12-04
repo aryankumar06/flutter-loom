@@ -239,15 +239,11 @@ export function HomeClient() {
             </span>
           </div>
 
-          <div className="mx-auto mt-5 max-w-[420px] text-left">
+          <div className="mt-5 flex justify-center px-2">
             <CopyCode
               variant="pill"
+              light={isLightMode}
               command="dart pub global activate flutter_loom_cli"
-              className={
-                isLightMode
-                  ? 'border-[#083da9]/20 bg-white/95 text-[#0d1726] shadow-sm'
-                  : 'border-white/20 bg-[#070d19]/75 text-white backdrop-blur-md [&_button]:border-white/20 [&_button]:bg-white/10 [&_button]:text-white [&_code]:text-white'
-              }
             />
           </div>
         </div>
