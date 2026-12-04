@@ -14,15 +14,9 @@ export function SiteFooter() {
             Open-source Flutter component registry and discovery platform for Material 3
             architecture, interactive widgets, and developer tooling.
           </p>
-          <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted-foreground">
-            For partnerships, sponsorships, or business inquiries, reach us at{' '}
-            <a
-              href={`mailto:${siteConfig.contactEmail}?subject=Flutter%20Loom%20Business%20Inquiry`}
-              className="font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              {siteConfig.contactEmail}
-            </a>
-            .
+          <p className="mt-3 inline-flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span>All registry systems normal</span>
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
@@ -80,7 +74,15 @@ export function SiteFooter() {
       </div>
 
       <div className="site-footer-bottom">
-        <span>{siteConfig.name}</span>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <span>© 2026 {siteConfig.name}</span>
+          <a
+            href={`mailto:${siteConfig.contactEmail}?subject=Flutter%20Loom%20Business%20Inquiry`}
+            className="hover:underline"
+          >
+            {siteConfig.contactEmail}
+          </a>
+        </div>
         <span>
           Maintained by{' '}
           <a
@@ -92,6 +94,10 @@ export function SiteFooter() {
             {siteConfig.creator}
           </a>
         </span>
+      </div>
+
+      <div className="site-footer-wordmark-wrap" aria-hidden="true">
+        <span className="site-footer-wordmark">{siteConfig.name}</span>
       </div>
     </footer>
   );

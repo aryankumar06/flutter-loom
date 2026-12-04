@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run build:registry && next build",
+    "build": "npm run build:registry && NEXT_BUILD_DIR=.next-build next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

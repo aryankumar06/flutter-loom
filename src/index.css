@@ -743,8 +743,9 @@ p {
 .site-footer {
   background: var(--paper);
   border-top: 1px solid rgba(13, 23, 38, 0.12);
-  padding: 64px 5.8vw 36px;
+  padding: 64px 5.8vw 0;
   color: #0d1726;
+  overflow: hidden;
 }
 
 .site-shell:not(.light-mode) .site-footer-subpage {
@@ -841,9 +842,52 @@ p {
   padding-top: 20px;
   border-top: 1px solid rgba(13, 23, 38, 0.1);
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: space-between;
   font: 11px var(--mono);
   color: #707d89;
+}
+
+.site-footer-wordmark-wrap {
+  max-width: 1280px;
+  margin: 22px auto 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+  line-height: 0.82;
+}
+
+.site-footer-wordmark {
+  display: block;
+  font-family: var(--font-outfit), var(--font-dm-sans), sans-serif;
+  font-size: clamp(56px, 13.5vw, 196px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 23, 38, 0.16) 0%,
+    rgba(13, 23, 38, 0.06) 68%,
+    rgba(13, 23, 38, 0) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.site-shell:not(.light-mode) .site-footer-subpage .site-footer-wordmark {
+  background: linear-gradient(
+    180deg,
+    rgba(247, 243, 255, 0.14) 0%,
+    rgba(247, 243, 255, 0.05) 68%,
+    rgba(247, 243, 255, 0) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .shiki-container pre {
